@@ -1,6 +1,6 @@
 module Main (main) where
 
-import Fathom.Primitives ( FathomState )
+import Fathom.State ( FathomState )
 
 main :: IO ()
 main = return ()
