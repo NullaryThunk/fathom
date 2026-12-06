@@ -42,6 +42,8 @@ executables:
     - -with-rtsopts=-N
     dependencies:
     - fathom
+    - brick
+    - vty
 
 tests:
   fathom-test:
