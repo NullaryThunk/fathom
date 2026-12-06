@@ -1,0 +1,24 @@
+# Haskell / Stack build output
+.stack-work/
+dist-newstyle/
+dist/
+*.hi
+*.o
+*.dyn_hi
+*.dyn_o
+*.prof
+*.hp
+*.eventlog
+
+# Editor and tooling
+*~
+*.swp
+.vscode/
+.idea/
+.hie/
+hie.yaml.bak
+TAGS
+tags
+
+# OS
+.DS_Store

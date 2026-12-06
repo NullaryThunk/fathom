@@ -1,0 +1,63 @@
+cabal-version: 2.2
+
+-- This file has been generated from package.yaml by hpack version 0.39.6.
+--
+-- see: https://github.com/sol/hpack
+
+name:           fathom
+version:        0.1.0.0
+description:    Please see the README on GitHub at <https://github.com/NullaryThunk/fathom#readme>
+homepage:       https://github.com/NullaryThunk/fathom#readme
+bug-reports:    https://github.com/NullaryThunk/fathom/issues
+author:         Andrew Thompson
+maintainer:     andrew@nullarythunk.com
+copyright:      2026 Andrew Thompson
+license:        BSD-3-Clause
+build-type:     Simple
+
+source-repository head
+  type: git
+  location: https://github.com/NullaryThunk/fathom
+
+library
+  exposed-modules:
+      Lib
+  other-modules:
+      Paths_fathom
+  autogen-modules:
+      Paths_fathom
+  hs-source-dirs:
+      src
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
+  build-depends:
+      base >=4.7 && <5
+  default-language: Haskell2010
+
+executable fathom-exe
+  main-is: Main.hs
+  other-modules:
+      Paths_fathom
+  autogen-modules:
+      Paths_fathom
+  hs-source-dirs:
+      app
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      base >=4.7 && <5
+    , fathom
+  default-language: Haskell2010
+
+test-suite fathom-test
+  type: exitcode-stdio-1.0
+  main-is: Spec.hs
+  other-modules:
+      Paths_fathom
+  autogen-modules:
+      Paths_fathom
+  hs-source-dirs:
+      test
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      base >=4.7 && <5
+    , fathom
+  default-language: Haskell2010
