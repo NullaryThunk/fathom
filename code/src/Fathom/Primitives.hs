@@ -11,4 +11,4 @@ translate North pos = pos { yPos = yPos pos -1 }
 translate South pos = pos { yPos = yPos pos +1 }
 
 manhattan :: Position -> Position -> Int
-manhattan _ _ = 0
+manhattan (Position fx fy) (Position tx ty) = abs (fx - tx) + abs(fy - ty)
