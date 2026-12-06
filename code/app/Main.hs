@@ -1,6 +1,6 @@
 module Main (main) where
 
-import Lib
+import Fathom.Primitives
 
 main :: IO ()
-main = someFunc
+main = return ()

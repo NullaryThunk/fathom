@@ -21,7 +21,7 @@ source-repository head
 
 library
   exposed-modules:
-      Lib
+      Fathom.Primitives
   other-modules:
       Paths_fathom
   autogen-modules:
