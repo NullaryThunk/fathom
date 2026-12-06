@@ -49,9 +49,12 @@ tests:
   fathom-test:
     main:                Spec.hs
     source-dirs:         test
+    build-tools:         hspec-discover
     ghc-options:
     - -threaded
     - -rtsopts
     - -with-rtsopts=-N
     dependencies:
     - fathom
+    - hspec
+    - QuickCheck
