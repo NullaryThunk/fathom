@@ -58,6 +58,7 @@ test-suite fathom-test
   type: exitcode-stdio-1.0
   main-is: Spec.hs
   other-modules:
+      Fathom.Arbitrary
       Fathom.PrimitiveSpec
       Paths_fathom
   autogen-modules:
