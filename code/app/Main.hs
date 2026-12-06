@@ -1,9 +1,38 @@
 module Main (main) where
 
-import Fathom.State ( FathomState )
+import Fathom.State
+import Fathom.Primitives
+import Brick
+import Control.Monad
+import qualified Graphics.Vty as V
 
 main :: IO ()
-main = return ()
+main = void $ defaultMain app shellState
+    where shellState = ShellState FathomState { playerPos = Position {xPos = 5, yPos = 4 }}
 
 
 data ShellState = ShellState FathomState
+
+app :: App ShellState () ()
+app = App   { appDraw = draw
+            , appChooseCursor = chooseCursor
+            , appHandleEvent = handleEvent
+            , appStartEvent = startEvent
+            , appAttrMap = buildAttrMap }
+
+draw :: ShellState -> [Widget ()]
+draw _ = [str "Hello"]
+
+chooseCursor :: ShellState -> [CursorLocation ()] -> Maybe (CursorLocation ())
+chooseCursor _ [] = Nothing
+chooseCursor _ (l:_) = Just l
+
+handleEvent :: BrickEvent () () -> EventM () ShellState ()
+handleEvent (VtyEvent (V.EvKey (V.KChar 'q') [])) = halt
+handleEvent _ = pure ()
+
+startEvent :: EventM () ShellState ()
+startEvent = pure ()
+
+buildAttrMap :: ShellState -> AttrMap
+buildAttrMap state = attrMap V.defAttr []
