@@ -21,7 +21,13 @@ app = App   { appDraw = draw
             , appAttrMap = buildAttrMap }
 
 draw :: ShellState -> [Widget ()]
-draw _ = [str "Hello"]
+draw (ShellState ( FathomState ( pos ))) = [translateBy (worldToScreenPos pos)  (str "@")]
+
+worldToScreenPos :: Position -> Location
+worldToScreenPos (Position x y) = Location { loc = (x, y) }
+
+
+
 
 chooseCursor :: ShellState -> [CursorLocation ()] -> Maybe (CursorLocation ())
 chooseCursor _ [] = Nothing
