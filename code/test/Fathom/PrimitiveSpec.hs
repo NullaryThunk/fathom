@@ -29,4 +29,7 @@ translateSpec = describe "translate" $ do
 manhattanDistSpec :: SpecWith ()
 manhattanDistSpec = describe "manhattan distance" $ do
     prop "Distance is not negative" $
-        \p -> manhattan p `shouldSatisfy` (>= 0)
+        \f t -> manhattan f t `shouldSatisfy` (>= 0)
+    prop "Distance to self is 0" $
+        \f -> manhattan f f `shouldBe` 0
+    

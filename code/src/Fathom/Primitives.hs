@@ -10,5 +10,5 @@ translate East pos = pos { xPos = xPos pos +1 }
 translate North pos = pos { yPos = yPos pos -1 }
 translate South pos = pos { yPos = yPos pos +1 }
 
-manhattan :: Position -> Int
-manhattan p = 1
+manhattan :: Position -> Position -> Int
+manhattan _ _ = 0
