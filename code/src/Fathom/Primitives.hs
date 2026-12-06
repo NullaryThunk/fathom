@@ -1,4 +1,4 @@
-module Fathom.Primitives (Position(..), Direction(..), translate) where
+module Fathom.Primitives (Position(..), Direction(..), translate, manhattan) where
 
 data Position = Position { xPos :: !Int, yPos :: !Int} deriving (Show, Eq)
 
@@ -9,3 +9,6 @@ translate West pos = pos { xPos = xPos pos -1 }
 translate East pos = pos { xPos = xPos pos +1 }
 translate North pos = pos { yPos = yPos pos -1 }
 translate South pos = pos { yPos = yPos pos +1 }
+
+manhattan :: Position -> Int
+manhattan p = 1

@@ -8,14 +8,25 @@ import Fathom.Primitives
 import Fathom.Arbitrary()
 
 spec :: SpecWith ()
-spec = describe "translate" $ do
+spec = do
+    translateSpec
+    manhattanDistSpec
+
+translateSpec :: SpecWith ()
+translateSpec = describe "translate" $ do
     it "West decreases x" $
-        (translate West Position { xPos = 1, yPos = 1}) `shouldBe` Position {xPos = 0, yPos = 1}
+        (translate West sample) `shouldBe` Position {xPos = 0, yPos = 1}
     it "East increases x" $
-        (translate East Position { xPos = 1, yPos = 1}) `shouldBe` Position {xPos = 2, yPos = 1}
+        (translate East sample) `shouldBe` Position {xPos = 2, yPos = 1}
     it "North decreases y" $
-        (translate North Position { xPos = 1, yPos = 1}) `shouldBe` Position {xPos = 1, yPos = 0}
+        (translate North sample ) `shouldBe` Position {xPos = 1, yPos = 0}
     it "South increases y" $
-        (translate South Position { xPos = 1, yPos = 1}) `shouldBe` Position {xPos = 1, yPos = 2}
+        (translate South sample) `shouldBe` Position {xPos = 1, yPos = 2}
     prop "Translate changes position" $
-        \d p -> translate d p `shouldNotBe` p 
+        \d p -> translate d p `shouldNotBe` p
+    where sample = Position 1 1
+
+manhattanDistSpec :: SpecWith ()
+manhattanDistSpec = describe "manhattan distance" $ do
+    prop "Distance is not negative" $
+        \p -> manhattan p `shouldSatisfy` (>= 0)
