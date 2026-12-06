@@ -1,0 +1,10 @@
+cradle:
+  stack:
+    stackYaml: "./code/stack.yaml"
+    components:
+      - path: "./code/src"
+        component: "fathom:lib"
+      - path: "./code/app"
+        component: "fathom:exe:fathom-exe"
+      - path: "./code/test"
+        component: "fathom:test:fathom-test"
