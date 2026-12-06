@@ -1,8 +1,8 @@
-module Fathom.Rules.Evolver() where
+module Fathom.Rules.Evolver(evolve) where
 
 import Fathom.Events
 import Fathom.State
 
-evolve :: Event -> FathomState -> FathomState
+evolve :: FathomState -> Event -> FathomState
 
-evolve _ s = s
+evolve fathom (PlayerMoved moved) = fathom { playerPos = moved }  
