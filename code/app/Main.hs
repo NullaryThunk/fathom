@@ -41,4 +41,4 @@ startEvent :: EventM () ShellState ()
 startEvent = pure ()
 
 buildAttrMap :: ShellState -> AttrMap
-buildAttrMap state = attrMap V.defAttr []
+buildAttrMap _ = attrMap V.defAttr []

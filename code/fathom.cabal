@@ -21,7 +21,11 @@ source-repository head
 
 library
   exposed-modules:
+      Fathom.Commands
+      Fathom.Events
       Fathom.Primitives
+      Fathom.Rules.Decider
+      Fathom.Rules.Evolver
       Fathom.State
   other-modules:
       Paths_fathom
