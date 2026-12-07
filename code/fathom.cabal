@@ -23,6 +23,8 @@ library
   exposed-modules:
       Fathom.Commands
       Fathom.Events
+      Fathom.Geography.Direction
+      Fathom.Geography.Position
       Fathom.Primitives
       Fathom.Rules.Decider
       Fathom.Rules.Evolver
