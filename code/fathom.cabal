@@ -25,6 +25,7 @@ library
       Fathom.Events
       Fathom.Geography.Direction
       Fathom.Geography.Position
+      Fathom.Geography.Rectangle
       Fathom.Mapping.Level
       Fathom.Primitives
       Fathom.Rules.Decider
@@ -63,6 +64,7 @@ test-suite fathom-test
   main-is: Spec.hs
   other-modules:
       Fathom.Arbitrary
+      Fathom.Geography.RectangleSpec
       Fathom.PrimitiveSpec
       Paths_fathom
   autogen-modules:
