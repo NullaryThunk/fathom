@@ -2,7 +2,7 @@ module Fathom.Geography.RectangleSpec (spec) where
 
 import Test.Hspec
 import Test.Hspec.QuickCheck (prop)
-import Test.QuickCheck ((==>))
+import Test.QuickCheck ((==>), choose, forAll)
 import Data.Maybe
 import qualified Data.Set as Set
 import Fathom.Arbitrary ()
@@ -22,9 +22,6 @@ mkRectangleSpec = do
             it "a valid rectangle returns just" $
                  mkRectangle (Position 0 0) 5 5 `shouldSatisfy` isJust
                     
-            it "TODO: an invalid rectangle" $
-                pending
-
         describe "properties" $ do
             prop "Width of 0 or less is Nothing" $
                 \p w h ->  w <= 0 ==> mkRectangle p w h `shouldBe` Nothing
@@ -55,16 +52,10 @@ positionsInSpec = do
 insetSpec :: Spec
 insetSpec = do
     describe "inset" $ do
-        describe "examples" $ do
-            it "TODO: inset 0 example" $
-                pending
-
-            it "TODO: inset 1 example" $
-                pending
-
-            it "TODO: too small to inset example" $
-                pending
-
         describe "properties" $ do
-            prop "For any n - inset rectangles are a subset of their parent" $
-                \p w h n -> w > 0 && h > 0 ==> 
+            prop "Inset rectangles are a subset of their parent" $
+                \rect@(Rect _ width height) ->
+                    let side = min width height
+                        maxN = (side - 1) `div` 2
+                    in forAll (choose (0, maxN)) $ \n ->
+                        positionsIn <$> inset n rect `shouldSatisfy` maybe True (\result -> Set.isSubsetOf result (positionsIn rect))
