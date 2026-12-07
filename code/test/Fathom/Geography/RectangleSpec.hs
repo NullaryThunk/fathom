@@ -20,13 +20,13 @@ spec = do
                 pending
 
         describe "properties" $ do
-            prop "Width of 0 is Nothing" $
-                \p h -> mkRectangle p 0 h `shouldBe` Nothing
-            prop "Height of 0 is Nothing" $
-                \p w -> mkRectangle p w 0 `shouldBe` Nothing         
+            prop "Width of 0 or less is Nothing" $
+                \p w h ->  w <= 0 ==> mkRectangle p w h `shouldBe` Nothing
+            prop "Height of 0 or less is Nothing" $
+                \p w h -> h <= 0 ==> mkRectangle p w h `shouldBe` Nothing         
             prop "Width matches input" $
-                \p w h -> w /= 0 && h /=0 ==> mkRectangle p w h `shouldSatisfy` maybe False (\(Rect _ rw _) -> rw == w)                     
+                \p w h -> w > 0 && h > 0 ==> mkRectangle p w h `shouldSatisfy` maybe False (\(Rect _ rw _) -> rw == w)                     
             prop "Height matches input" $
-                \p w h -> w /= 0 && h /=0 ==> mkRectangle p w h `shouldSatisfy` maybe False (\(Rect _ _ rh) -> rh == h)                     
+                \p w h -> w > 0 && h > 0 ==> mkRectangle p w h `shouldSatisfy` maybe False (\(Rect _ _ rh) -> rh == h)                     
             prop "Origin matches input" $
-                \p w h -> w /= 0 && h /=0 ==> mkRectangle p w h `shouldSatisfy` maybe False (\(Rect ro _ _) -> ro == p)                                     
+                \p w h -> w > 0 && h >0 ==> mkRectangle p w h `shouldSatisfy` maybe False (\(Rect ro _ _) -> ro == p)                                     
