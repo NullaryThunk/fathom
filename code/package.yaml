@@ -33,7 +33,7 @@ library:
   source-dirs: src
   dependencies:
   - containers
-  
+
 executables:
   fathom-exe:
     main:                Main.hs
@@ -60,3 +60,4 @@ tests:
     - fathom
     - hspec
     - QuickCheck
+    - containers

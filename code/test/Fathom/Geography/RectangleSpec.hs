@@ -4,12 +4,18 @@ import Test.Hspec
 import Test.Hspec.QuickCheck (prop)
 import Test.QuickCheck ((==>))
 import Data.Maybe
+import qualified Data.Set as Set
 import Fathom.Arbitrary ()
 import Fathom.Geography.Rectangle
 import Fathom.Primitives
 
 spec :: Spec
 spec = do
+    mkRectangleSpec
+    positionsInSpec
+
+mkRectangleSpec :: Spec
+mkRectangleSpec = do
     describe "mkRectangle" $ do
         describe "examples" $ do
             it "a valid rectangle returns just" $
@@ -28,4 +34,12 @@ spec = do
             prop "Height matches input" $
                 \p w h -> w > 0 && h > 0 ==> mkRectangle p w h `shouldSatisfy` maybe False (\(Rect _ _ rh) -> rh == h)                     
             prop "Origin matches input" $
-                \p w h -> w > 0 && h >0 ==> mkRectangle p w h `shouldSatisfy` maybe False (\(Rect ro _ _) -> ro == p)                                     
+                \p w h -> w > 0 && h >0 ==> mkRectangle p w h `shouldSatisfy` maybe False (\(Rect ro _ _) -> ro == p)
+
+positionsInSpec :: Spec
+positionsInSpec = do                 
+    describe "properties" $ do
+            prop "Set size is width * height" $
+                \p w h -> w > 0 && h > 0 ==> positionsIn <$> mkRectangle p w h `shouldSatisfy` maybe False (\set -> Set.size set == w * h)
+            prop "For a valid width and height, Set is never empty" $
+                \p w h -> w > 0 && h > 0 ==> positionsIn <$> mkRectangle p w h `shouldSatisfy` maybe False (\set -> Set.size set > 0)

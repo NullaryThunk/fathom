@@ -1,8 +1,10 @@
 {-# LANGUAGE PatternSynonyms #-}
 
-module Fathom.Geography.Rectangle(Rectangle,pattern Rect, mkRectangle) where
+module Fathom.Geography.Rectangle(Rectangle,pattern Rect, mkRectangle, positionsIn) where
 
 import Fathom.Primitives
+import Data.Set(Set)
+import qualified Data.Set as Set
 
 data Rectangle = Rectangle Position Int Int deriving(Show, Eq)
 
@@ -14,3 +16,6 @@ mkRectangle origin width height
 {-# COMPLETE Rect #-}
 pattern Rect :: Position -> Int -> Int -> Rectangle
 pattern Rect o w h <- Rectangle o w h
+
+positionsIn :: Rectangle -> Set Position
+positionsIn (Rectangle (Position oX oY) width height) = Set.fromList [ Position x y | x <- [oX .. oX + width - 1 ], y <- [oY .. oY + height - 1]]
