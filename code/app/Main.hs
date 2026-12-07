@@ -36,13 +36,20 @@ chooseCursor _ (l:_) = Just l
 
 handleEvent :: BrickEvent () () -> EventM () ShellState ()
 handleEvent (VtyEvent (V.EvKey (V.KChar 'q') [])) = halt
-handleEvent (VtyEvent (V.EvKey (V.KUp) [])) = do
-    f <- gets fathom
-    case decide (Move North) f of
-        Left _ -> pure ()
-        Right events -> modify (updateFathom (\fstate -> foldl' evolve fstate events))
+handleEvent (VtyEvent (V.EvKey V.KUp [])) = tryCommand $ Move North
+handleEvent (VtyEvent (V.EvKey V.KDown [])) = tryCommand $ Move South
+handleEvent (VtyEvent (V.EvKey V.KLeft [])) = tryCommand $ Move West
+handleEvent (VtyEvent (V.EvKey V.KRight [])) = tryCommand $ Move East
     
 handleEvent _ = pure ()
+
+
+tryCommand :: Command -> EventM () ShellState ()
+tryCommand command = do
+    f <- gets fathom
+    case decide (command) f of
+        Left _ -> pure ()
+        Right events -> modify (updateFathom (\fstate -> foldl' evolve fstate events))
 
 startEvent :: EventM () ShellState ()
 startEvent = pure ()
