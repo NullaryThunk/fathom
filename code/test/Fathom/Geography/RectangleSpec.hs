@@ -58,7 +58,7 @@ insetSpec = do
                     let side = min width height
                         maxN = (side - 1) `div` 2
                     in forAll (choose (0, maxN)) $ \n ->
-                        positionsIn <$> inset n rect `shouldSatisfy` maybe True (\result -> Set.isSubsetOf result (positionsIn rect))
+                        positionsIn <$> inset n rect `shouldSatisfy` maybe False (\result -> Set.isSubsetOf result (positionsIn rect))
             prop "Insets with N larger than maximum are nothing" $
                 \rect@(Rect _ width height) ->
                     let side = min width height
