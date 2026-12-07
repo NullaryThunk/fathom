@@ -13,6 +13,7 @@ spec :: Spec
 spec = do
     mkRectangleSpec
     positionsInSpec
+    insetSpec
 
 mkRectangleSpec :: Spec
 mkRectangleSpec = do
@@ -49,4 +50,21 @@ positionsInSpec = do
                 prop "All X positions within correct distance of origin." $
                     \p@(Position oX _) w h -> w > 0 && h > 0 ==> positionsIn <$> mkRectangle p w h `shouldSatisfy` maybe False (all (\(Position x _) -> oX <= x && x < oX + w )) 
                 prop "All Y positions within correct distance of origin." $
-                    \p@(Position _ oY) w h -> w > 0 && h > 0 ==> positionsIn <$> mkRectangle p w h `shouldSatisfy` maybe False (all (\(Position _ y) -> oY <= y && y < oY + h ))                 
+                    \p@(Position _ oY) w h -> w > 0 && h > 0 ==> positionsIn <$> mkRectangle p w h `shouldSatisfy` maybe False (all (\(Position _ y) -> oY <= y && y < oY + h ))
+
+insetSpec :: Spec
+insetSpec = do
+    describe "inset" $ do
+        describe "examples" $ do
+            it "TODO: inset 0 example" $
+                pending
+
+            it "TODO: inset 1 example" $
+                pending
+
+            it "TODO: too small to inset example" $
+                pending
+
+        describe "properties" $ do
+            prop "For any n - inset rectangles are a subset of their parent" $
+                \p w h n -> w > 0 && h > 0 ==> 
