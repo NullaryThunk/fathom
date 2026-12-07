@@ -37,9 +37,16 @@ mkRectangleSpec = do
                 \p w h -> w > 0 && h >0 ==> mkRectangle p w h `shouldSatisfy` maybe False (\(Rect ro _ _) -> ro == p)
 
 positionsInSpec :: Spec
-positionsInSpec = do                 
-    describe "properties" $ do
-            prop "Set size is width * height" $
-                \p w h -> w > 0 && h > 0 ==> positionsIn <$> mkRectangle p w h `shouldSatisfy` maybe False (\set -> Set.size set == w * h)
-            prop "For a valid width and height, Set is never empty" $
-                \p w h -> w > 0 && h > 0 ==> positionsIn <$> mkRectangle p w h `shouldSatisfy` maybe False (\set -> Set.size set > 0)
+positionsInSpec = do
+    describe "positionsIn" $ do                 
+        describe "properties" $ do
+                prop "Set size is width * height" $
+                    \p w h -> w > 0 && h > 0 ==> positionsIn <$> mkRectangle p w h `shouldSatisfy` maybe False (\set -> Set.size set == w * h)
+                prop "Set contains origin" $
+                    \p w h -> w > 0 && h > 0 ==> positionsIn <$> mkRectangle p w h `shouldSatisfy` maybe False (\set -> Set.member p set)
+                prop "All positions within correct manhattan distance of origin" $
+                    \p w h -> w > 0 && h > 0 ==> positionsIn <$> mkRectangle p w h `shouldSatisfy` maybe False (all (\e -> manhattan p e <= (w -1) + (h -1))) 
+                prop "All X positions within correct distance of origin." $
+                    \p@(Position oX _) w h -> w > 0 && h > 0 ==> positionsIn <$> mkRectangle p w h `shouldSatisfy` maybe False (all (\(Position x _) -> oX <= x && x < oX + w )) 
+                prop "All Y positions within correct distance of origin." $
+                    \p@(Position _ oY) w h -> w > 0 && h > 0 ==> positionsIn <$> mkRectangle p w h `shouldSatisfy` maybe False (all (\(Position _ y) -> oY <= y && y < oY + h ))                 
