@@ -15,7 +15,6 @@ spec = do
             it "a valid rectangle returns just" $
                  mkRectangle (Position 0 0) 5 5 `shouldSatisfy` isJust
                     
-
             it "TODO: an invalid rectangle" $
                 pending
 
