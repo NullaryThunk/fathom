@@ -4,24 +4,36 @@ import Data.Map(Map)
 import qualified Data.Map as Map
 import Data.Set(Set, (\\))
 import qualified Data.Set as Set 
-    
 import Fathom.Primitives
 import Fathom.Geography.Direction
+import Fathom.Geography.Rectangle
 
 data Tile = Wall | Floor deriving (Show, Eq)
 
-newtype Level = Level (Map Position Tile) deriving (Show, Eq)
+data Level = Level { tiles :: Map Position Tile, bounds :: Rectangle} deriving (Show, Eq)
 
 tileAt :: Position -> Level -> Maybe Tile
-tileAt p (Level tiles) = Map.lookup p tiles
+tileAt p (Level t _) = Map.lookup p t
 
 fromFloor :: Set Position -> Maybe Level
 fromFloor floorPositions
     | Set.null floorPositions   = Nothing
-    | otherwise                 = Just $ Level $ setTile Wall borderNeighbours <> setTile Floor floorPositions 
+    | otherwise                 = do 
+        lvlBounds <- mkRectangle origin width height
+        let lvlTiles = setTile Wall borderNeighbours <> setTile Floor floorPositions
+        return (Level lvlTiles lvlBounds)
     where 
         allNeighbours = foldMap neighbours floorPositions
         borderNeighbours = allNeighbours \\ floorPositions
+        allTilePositions = allNeighbours <> floorPositions
+        
+        origin = Position  (minimum $ Set.map xPos allTilePositions) (minimum $ Set.map yPos allTilePositions)
+        farCorner = Position (maximum $ Set.map xPos allTilePositions) (maximum $ Set.map yPos allTilePositions)
+        width = (xPos farCorner - xPos origin) + 1
+        height = (yPos farCorner - yPos origin) + 1
 
 setTile :: Tile -> Set Position -> Map Position Tile
-setTile t s = Map.fromSet (\_ -> t) s        
+setTile t s = Map.fromSet (\_ -> t) s
+
+
+        
