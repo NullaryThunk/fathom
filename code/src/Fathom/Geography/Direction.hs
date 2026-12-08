@@ -1,4 +1,4 @@
-module Fathom.Geography.Direction (Direction(..), translate) where
+module Fathom.Geography.Direction (Direction(..), translate, walk) where
 
 import Fathom.Geography.Position
 
@@ -13,3 +13,6 @@ translate NorthWest pos = translate North . translate West $ pos
 translate NorthEast pos = translate North . translate East $ pos
 translate SouthWest pos = translate South . translate West $ pos
 translate SouthEast pos = translate South . translate East $ pos
+
+walk :: Position -> [Direction] -> Position
+walk p ds = foldr translate p ds

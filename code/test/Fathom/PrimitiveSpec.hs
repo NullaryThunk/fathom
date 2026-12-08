@@ -58,7 +58,7 @@ chebyshevDistSpec = describe "chebyshev distance" $ do
         prop "Chebyshev distance to other is never 0" $
             \f t -> f /= t ==> chebyshev f t `shouldSatisfy` (/= 0)
         prop "Chebyshev distance is symmetrical" $
-            \f t -> chebyshev f t `shouldBe` chebyshev f t
+            \f t -> chebyshev f t `shouldBe` chebyshev t f
         prop "Chebyshev: Direct route is never slower than a detour" $
             \a b c -> chebyshev a c `shouldSatisfy` (<= chebyshev a b + chebyshev b c)
         prop "Chebyshev: every step in any direction is distance 1" $
@@ -66,8 +66,9 @@ chebyshevDistSpec = describe "chebyshev distance" $ do
         prop "chebyshev <= manhattan <= 2 * chebyshev" $
             \f t -> chebyshev f t `shouldSatisfy` (\c -> let m = manhattan f t in c <= m && m <= c * 2)
         prop "Moving in the same distance multiple times increases the distance appropriately" $
-                \f d -> forAll (choose (1, 10)) $ \n ->
+            \f d -> forAll (choose (1, 10)) $ \n ->
                         let ds = replicate n d
                             expected = length ds in
                         chebyshev f (foldr translate f ds) `shouldBe` expected
-    
+        prop "Chebyshev distance after multiple steps is lesser or equal to the number of steps taken" $
+            \f ds -> chebyshev f (walk f ds) `shouldSatisfy` (<= length ds)
