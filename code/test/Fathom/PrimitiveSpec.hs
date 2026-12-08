@@ -4,7 +4,7 @@ module Fathom.PrimitiveSpec(spec) where
 
 import Test.Hspec
 import Test.Hspec.QuickCheck (prop)
-import Test.QuickCheck((==>))
+import Test.QuickCheck((==>), choose, forAll)
 import Fathom.Primitives
 import Fathom.Arbitrary()
 
@@ -12,6 +12,7 @@ spec :: SpecWith ()
 spec = do
     translateSpec
     manhattanDistSpec
+    chebyshevDistSpec
 
 translateSpec :: SpecWith ()
 translateSpec = describe "translate" $ do
@@ -26,25 +27,47 @@ translateSpec = describe "translate" $ do
     prop "Translate changes position" $
         \d p -> translate d p `shouldNotBe` p
     prop "Translated position has a distance of 1 from its original position" $
-        \d p -> manhattan p (translate d p) `shouldBe` 1
+        \d p -> chebyshev p (translate d p) `shouldBe` 1
     where sample = Position 1 1
 
 
 manhattanDistSpec :: SpecWith ()
 manhattanDistSpec = describe "manhattan distance" $ do
-    prop "Distance is not negative" $
+    prop "Manhattan distance is not negative" $
         \f t -> manhattan f t `shouldSatisfy` (>= 0)
-    prop "Distance to self is 0" $
+    prop "Manhattan distance to self is 0" $
         \f -> manhattan f f `shouldBe` 0
-    prop "Distance to other is never 0" $
-        \f t-> f /= t ==> manhattan f t `shouldSatisfy` (> 0)
-    prop "Distance is symmetrical" $
+    prop "Manhattan distance to other is never 0" $
+        \f t-> f /= t ==> manhattan f t `shouldSatisfy` (/= 0)
+    prop "Manhattan distance is symmetrical" $
         \f t -> manhattan f t `shouldBe` manhattan t f
-    prop "Direct route is never slower than a detour" $
+    prop "Manhattan: Direct route is never slower than a detour" $
         \a b c -> manhattan a c `shouldSatisfy` (<= manhattan a b + manhattan b c)
     it "Distance From 1,2 to 2,2 is 1" $
         manhattan (Position 1 2) (Position 2 2) `shouldBe` 1
     it "Distance From 0,0 to 3,4 is 7" $
         manhattan (Position 0 0) (Position 3 4) `shouldBe` 7
 
+chebyshevDistSpec :: SpecWith ()
+chebyshevDistSpec = describe "chebyshev distance" $ do
+    describe "properties" $ do
+        prop "Chebyshev distance is not negative" $
+            \f t -> chebyshev f t `shouldSatisfy` (>= 0)
+        prop "Chebyshev distance to self is 0" $
+            \f -> chebyshev f f `shouldBe` 0
+        prop "Chebyshev distance to other is never 0" $
+            \f t -> f /= t ==> chebyshev f t `shouldSatisfy` (/= 0)
+        prop "Chebyshev distance is symmetrical" $
+            \f t -> chebyshev f t `shouldBe` chebyshev f t
+        prop "Chebyshev: Direct route is never slower than a detour" $
+            \a b c -> chebyshev a c `shouldSatisfy` (<= chebyshev a b + chebyshev b c)
+        prop "Chebyshev: every step in any direction is distance 1" $
+            \p d -> chebyshev p (translate d p)  `shouldBe` 1
+        prop "chebyshev <= manhattan <= 2 * chebyshev" $
+            \f t -> chebyshev f t `shouldSatisfy` (\c -> let m = manhattan f t in c <= m && m <= c * 2)
+        prop "Moving in the same distance multiple times increases the distance appropriately" $
+                \f d -> forAll (choose (1, 10)) $ \n ->
+                        let ds = replicate n d
+                            expected = length ds in
+                        chebyshev f (foldr translate f ds) `shouldBe` expected
     
