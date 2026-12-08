@@ -64,8 +64,9 @@ test-suite fathom-test
   main-is: Spec.hs
   other-modules:
       Fathom.Arbitrary
+      Fathom.Geography.DirectionSpec
+      Fathom.Geography.PositionSpec
       Fathom.Geography.RectangleSpec
-      Fathom.PrimitiveSpec
       Paths_fathom
   autogen-modules:
       Paths_fathom

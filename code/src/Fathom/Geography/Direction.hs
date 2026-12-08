@@ -1,6 +1,8 @@
-module Fathom.Geography.Direction (Direction(..), translate, walk) where
+module Fathom.Geography.Direction (Direction(..), translate, walk, neighbours) where
 
 import Fathom.Geography.Position
+import Data.Set(Set)
+import qualified Data.Set as Set
 
 data Direction = North | East | South | West | NorthWest | NorthEast | SouthWest | SouthEast deriving(Show, Eq, Enum, Bounded)
 
@@ -16,3 +18,7 @@ translate SouthEast pos = translate South . translate East $ pos
 
 walk :: Position -> [Direction] -> Position
 walk p ds = foldr translate p ds
+
+neighbours :: Position -> Set Position
+neighbours p = Set.fromList $ fmap (flip translate p)  dirs
+    where dirs = [minBound..maxBound] :: [Direction]

@@ -1,5 +1,6 @@
 module Fathom.Geography.Position (Position(..), manhattan, chebyshev) where
 
+
 data Position = Position { xPos :: !Int, yPos :: !Int} deriving (Show, Eq, Ord)
 
 manhattan :: Position -> Position -> Int
@@ -18,4 +19,5 @@ dx (Position x1 _) (Position x2 _) = abs (x1 - x2)
 
 dy :: Position -> Position -> Int
 dy (Position _ y1) (Position _ y2) = abs (y1 - y2)
+
 
