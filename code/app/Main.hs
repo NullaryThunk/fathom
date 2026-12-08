@@ -23,8 +23,6 @@ starter = do
     rect <- mkRectangle (Position 1 1) 9 9
     room rect
 
-
-
 data ShellState = ShellState { fathom :: FathomState}
 
 app :: App ShellState () ()
