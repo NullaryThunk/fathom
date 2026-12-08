@@ -74,9 +74,9 @@ chebyshevDistSpec = describe "chebyshev distance" $ do
         prop "Chebyshev distance after multiple steps is never less than the gap in X" $
             \f ds ->    
                 let t = walk f ds in
-                chebyshev f t `shouldSatisfy` (>= dx f t )            
+                chebyshev f t `shouldSatisfy` (>= abs((xPos f) - (xPos t)) )            
 
         prop "Chebyshev distance after multiple steps is never less than the gap in Y" $
             \f ds ->    
                 let t = walk f ds in
-                chebyshev f t `shouldSatisfy` (>= dy f t )                            
+                chebyshev f t `shouldSatisfy` (>= abs((yPos f) - (yPos t)) )                            
