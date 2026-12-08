@@ -15,7 +15,7 @@ import Fathom.Mapping.Level
 main :: IO ()
 main = case starter of 
     Nothing -> putStrLn "Could not generate the starter level"
-    Just (level, startPos) -> let shellState = ShellState FathomState { playerPos = startPos, level = level} in
+    Just (lvl, startPos) -> let shellState = ShellState FathomState { playerPos = startPos, level = lvl} in
         void $ defaultMain app $ shellState
         
 starter :: Maybe (Level, Position)
