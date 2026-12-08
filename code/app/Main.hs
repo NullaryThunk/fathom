@@ -5,14 +5,24 @@ import Fathom.Primitives
 import Fathom.Commands
 import Fathom.Rules.Evolver
 import Fathom.Rules.Decider
+import Fathom.Mapping.Generation
+import Fathom.Geography.Rectangle
 import Brick
 import Control.Monad
 import qualified Graphics.Vty as V
+import Fathom.Mapping.Level
 
 main :: IO ()
-main = void $ defaultMain app shellState
-    where shellState = ShellState FathomState { playerPos = Position {xPos = 5, yPos = 4 }}
-
+main = case starter of 
+    Nothing -> putStrLn "Could not generate the starter level"
+    Just (level, startPos) -> let shellState = ShellState FathomState { playerPos = startPos, level = level} in
+        void $ defaultMain app $ shellState
+        
+starter :: Maybe (Level, Position)
+starter = do 
+    rect <- mkRectangle (Position 1 1) 9 9
+    room rect
+    
 
 data ShellState = ShellState { fathom :: FathomState}
 
@@ -24,7 +34,7 @@ app = App   { appDraw = draw
             , appAttrMap = buildAttrMap }
 
 draw :: ShellState -> [Widget ()]
-draw (ShellState ( FathomState ( pos ))) = [translateBy (worldToScreenPos pos)  (str "@")]
+draw (ShellState ( FathomState pos _)) = [translateBy (worldToScreenPos pos)  (str "@")]
 
 worldToScreenPos :: Position -> Location
 worldToScreenPos (Position x y) = Location { loc = (x, y) }

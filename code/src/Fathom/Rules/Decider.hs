@@ -8,7 +8,7 @@ import Fathom.State
 decide :: Command -> FathomState -> Either DecideError [Event]
 
 
-decide (Move dir) (FathomState pos) = Right [PlayerMoved dest]
+decide (Move dir) (FathomState pos _) = Right [PlayerMoved dest]
     where dest = translate dir pos
 
 data DecideError = GenericError String deriving (Show,Eq)
