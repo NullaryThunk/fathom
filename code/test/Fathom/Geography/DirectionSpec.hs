@@ -5,10 +5,12 @@ import Test.Hspec.QuickCheck (prop)
 import Fathom.Geography.Position
 import Fathom.Geography.Direction
 import Fathom.Arbitrary ()
+import qualified Data.Set as Set
 
 spec :: SpecWith ()
 spec = do
     translateSpec
+    neighboursSpec
 
 translateSpec :: SpecWith ()
 translateSpec = describe "translate" $ do
@@ -25,3 +27,12 @@ translateSpec = describe "translate" $ do
     prop "Translated position has a distance of 1 from its original position" $
         \d p -> chebyshev p (translate d p) `shouldBe` 1
     where sample = Position 1 1
+
+neighboursSpec :: SpecWith ()
+neighboursSpec = describe "neighbours" $ do
+    describe "properties" $ do
+        prop "Every position has exactly 8 neighbours" $
+            \p -> neighbours p `shouldSatisfy` (\n -> Set.size n == 8)
+        prop "Every neighbour is at chebyshev distance 1" $
+            \p -> let n = neighbours p in
+            all (\i -> chebyshev p i == 1) n
