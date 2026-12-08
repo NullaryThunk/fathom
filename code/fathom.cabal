@@ -26,6 +26,7 @@ library
       Fathom.Geography.Direction
       Fathom.Geography.Position
       Fathom.Geography.Rectangle
+      Fathom.Mapping.Generation
       Fathom.Mapping.Level
       Fathom.Primitives
       Fathom.Rules.Decider
