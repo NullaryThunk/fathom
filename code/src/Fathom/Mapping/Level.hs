@@ -1,4 +1,4 @@
-module Fathom.Mapping.Level(Level, Tile(..), tileAt, fromFloor) where
+module Fathom.Mapping.Level(Level, Tile(..), tileAt, fromFloor, bounds) where
 
 import Data.Map(Map)
 import qualified Data.Map as Map
@@ -10,7 +10,7 @@ import Fathom.Geography.Rectangle
 
 data Tile = Wall | Floor deriving (Show, Eq)
 
-data Level = Level { tiles :: Map Position Tile, bounds :: Rectangle} deriving (Show, Eq)
+data Level = Level (Map Position Tile) Rectangle deriving (Show, Eq)
 
 tileAt :: Position -> Level -> Maybe Tile
 tileAt p (Level t _) = Map.lookup p t
@@ -35,5 +35,5 @@ fromFloor floorPositions
 setTile :: Tile -> Set Position -> Map Position Tile
 setTile t s = Map.fromSet (\_ -> t) s
 
-
-        
+bounds :: Level -> Rectangle
+bounds (Level _ b) = b        
