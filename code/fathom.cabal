@@ -67,6 +67,7 @@ test-suite fathom-test
       Fathom.Geography.DirectionSpec
       Fathom.Geography.PositionSpec
       Fathom.Geography.RectangleSpec
+      Fathom.Mapping.LevelSpec
       Paths_fathom
   autogen-modules:
       Paths_fathom
