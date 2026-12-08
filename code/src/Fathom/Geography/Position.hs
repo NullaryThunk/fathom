@@ -1,4 +1,4 @@
-module Fathom.Geography.Position (Position(..), manhattan, chebyshev) where
+module Fathom.Geography.Position (Position(..), manhattan, chebyshev, dx, dy) where
 
 data Position = Position { xPos :: !Int, yPos :: !Int} deriving (Show, Eq, Ord)
 

@@ -67,8 +67,16 @@ chebyshevDistSpec = describe "chebyshev distance" $ do
             \f t -> chebyshev f t `shouldSatisfy` (\c -> let m = manhattan f t in c <= m && m <= c * 2)
         prop "Moving in the same distance multiple times increases the distance appropriately" $
             \f d -> forAll (choose (1, 10)) $ \n ->
-                        let ds = replicate n d
-                            expected = length ds in
-                        chebyshev f (foldr translate f ds) `shouldBe` expected
+                        let ds = replicate n d in
+                        chebyshev f (walk f ds) `shouldBe` n
         prop "Chebyshev distance after multiple steps is lesser or equal to the number of steps taken" $
             \f ds -> chebyshev f (walk f ds) `shouldSatisfy` (<= length ds)
+        prop "Chebyshev distance after multiple steps is never less than the gap in X" $
+            \f ds ->    
+                let t = walk f ds in
+                chebyshev f t `shouldSatisfy` (>= dx f t )            
+
+        prop "Chebyshev distance after multiple steps is never less than the gap in Y" $
+            \f ds ->    
+                let t = walk f ds in
+                chebyshev f t `shouldSatisfy` (>= dy f t )                            
