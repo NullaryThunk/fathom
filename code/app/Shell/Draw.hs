@@ -16,7 +16,7 @@ drawPlayer :: Position -> Widget ()
 drawPlayer pos = translateBy (worldToScreenPos pos) (str "@")
 
 drawLevel :: Level -> Widget ()
-drawLevel lvl = vBox  $  fmap str $ fmap (drawLevelRow lvl) ys 
+drawLevel lvl = vBox  $  fmap (str . (drawLevelRow lvl) ) ys
     where
         (Rect (Position _ startY) _ height) = bounds lvl 
         ys = [startY .. startY + height - 1]
@@ -30,9 +30,6 @@ drawLevelRow lvl y = fmap (tileChar . (flip tileAt) lvl) positions
 
 
 tileChar :: Maybe Tile -> Char
-tileChar mTile = case mTile of
-    Nothing     -> ' '
-    Just tile   -> 
-        case tile of
-            Floor   -> '.'
-            Wall    -> '#'
+tileChar Nothing        = ' '
+tileChar (Just Floor)   = '.'
+tileChar (Just Wall)    = '#' 
