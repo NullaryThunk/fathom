@@ -1,4 +1,4 @@
-module Fathom.Inhabitants.Core(Inhabitant(..), Controller(..), InhabitantId(..), Brain(..)) where
+module Fathom.Inhabitants.Core(Inhabitant(..), Controller(..), InhabitantId(..), Brain(..), moveInhabitant) where
 import Fathom.Geography.Position
 
 newtype InhabitantId = InhabitantId Int deriving (Show, Eq, Ord)
@@ -8,3 +8,7 @@ data Inhabitant = Inhabitant { controller :: !Controller, speed :: !Int, nextAct
 data Controller  = Human | Computer Brain deriving (Show, Eq)
 
 data Brain = Chaser deriving (Show, Eq)
+
+
+moveInhabitant :: Position -> Inhabitant -> Inhabitant
+moveInhabitant p i = i {position = p}

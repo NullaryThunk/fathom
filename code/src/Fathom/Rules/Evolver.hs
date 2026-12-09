@@ -6,4 +6,4 @@ import Fathom.Inhabitants.Core
 
 evolve :: FathomState -> Event -> FathomState
 
-evolve fathom (InhabitantMoved id to) = updateInhabitant fathom id (\i -> i { position = to})
+evolve fathom (InhabitantMoved i to) = updateInhabitant (moveInhabitant to) i fathom
