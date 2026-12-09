@@ -12,13 +12,16 @@ import Control.Monad
 import qualified Graphics.Vty as V
 import Fathom.Mapping.Level
 import Shell.Draw
+import Fathom.Inhabitants.Core
+
 
 main :: IO ()
 main = case starter of 
     Nothing -> putStrLn "Could not generate the starter level"
-    Just (lvl, startPos) -> let shellState = ShellState FathomState { playerPos = startPos, level = lvl} in
+    Just (lvl, startPos) -> let shellState = ShellState FathomState { inhabitants = initialiseInhabitants startPos, level = lvl} in
         void $ defaultMain app $ shellState
         
+
 starter :: Maybe (Level, Position)
 starter = do 
     rect <- mkRectangle (Position 1 1) 9 9
@@ -39,18 +42,18 @@ chooseCursor _ (l:_) = Just l
 
 handleEvent :: BrickEvent () () -> EventM () ShellState ()
 handleEvent (VtyEvent (V.EvKey (V.KChar 'q') [])) = halt
-handleEvent (VtyEvent (V.EvKey V.KUp [])) = tryCommand $ Move North
-handleEvent (VtyEvent (V.EvKey V.KDown [])) = tryCommand $ Move South
-handleEvent (VtyEvent (V.EvKey V.KLeft [])) = tryCommand $ Move West
-handleEvent (VtyEvent (V.EvKey V.KRight [])) = tryCommand $ Move East
+handleEvent (VtyEvent (V.EvKey V.KUp []))       = tryCommand (InhabitantId 1) $ Move North
+handleEvent (VtyEvent (V.EvKey V.KDown []))     = tryCommand (InhabitantId 1) $ Move South
+handleEvent (VtyEvent (V.EvKey V.KLeft []))     = tryCommand (InhabitantId 1) $ Move West
+handleEvent (VtyEvent (V.EvKey V.KRight []))    = tryCommand (InhabitantId 1) $ Move East
     
 handleEvent _ = pure ()
 
 
-tryCommand :: Command -> EventM () ShellState ()
-tryCommand command = do
+tryCommand :: InhabitantId -> Command -> EventM () ShellState ()
+tryCommand actorId command = do
     f <- gets fathom
-    case decide (command) f of
+    case decide actorId command f of
         Left _ -> pure ()
         Right events -> modify (updateFathom (\fstate -> foldl' evolve fstate events))
 

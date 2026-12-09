@@ -5,13 +5,19 @@ import Fathom.Events
 import Fathom.Primitives
 import Fathom.State
 import Fathom.Mapping.Level
+import Fathom.Inhabitants.Core
 
-decide :: Command -> FathomState -> Either DecideError [Event]
+decide :: InhabitantId -> Command -> FathomState -> Either DecideError [Event]
 
 
-decide (Move dir) (FathomState pos lvl) = case tileAt dest lvl of
-    Just Floor  -> Right [PlayerMoved dest]
-    _           -> Left Bumped
-    where dest = translate dir pos
+decide actorId (Move dir) fathom@(FathomState _ lvl) = case inhabitant fathom actorId of
+    Nothing     -> Left $ InhabitantNotFound actorId
+    Just actor  -> let dest = translate dir $ position actor in
+        case tileAt dest lvl of
+            Just Floor  ->  Right [InhabitantMoved actorId dest]
+            _           ->  Left Bumped
+        
 
-data DecideError = GenericError String | Bumped deriving (Show,Eq)
+data DecideError =  GenericError String 
+                    | Bumped 
+                    | InhabitantNotFound InhabitantId deriving (Show,Eq)

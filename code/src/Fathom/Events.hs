@@ -1,5 +1,6 @@
 module Fathom.Events(Event(..)) where
 
 import Fathom.Primitives
+import Fathom.Inhabitants.Core
 
-data Event = PlayerMoved Position deriving (Show, Eq)
+data Event = InhabitantMoved InhabitantId Position deriving (Show, Eq)
