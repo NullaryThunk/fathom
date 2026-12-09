@@ -1,0 +1,60 @@
+# Build and test Fathom on Linux, macOS and Windows.
+# Runs on every push to main and on every pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# If you push again before a run finishes, cancel the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false   # one OS failing doesn't cancel the others
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    defaults:
+      run:
+        shell: bash          # same shell on every OS (Git Bash on Windows)
+        working-directory: code
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Stack
+        id: setup
+        uses: haskell-actions/setup@v2
+        with:
+          enable-stack: true
+          stack-no-global: true   # Stack installs GHC itself, from stack.yaml
+
+      # Where Stack keeps GHC (on Windows this is outside the Stack root).
+      - name: Find Stack's GHC folder
+        id: programs
+        run: echo "dir=$(stack path --programs)" >> "$GITHUB_OUTPUT"
+
+      # GHC and every compiled Hackage package. The key changes only when
+      # dependencies change, so most runs skip straight to building Fathom.
+      - name: Cache Stack
+        uses: actions/cache@v6
+        with:
+          path: |
+            ${{ steps.setup.outputs.stack-root }}
+            ${{ steps.programs.outputs.dir }}
+            code/.stack-work
+          key: stack-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('code/stack.yaml', 'code/stack.yaml.lock', 'code/package.yaml') }}
+          restore-keys: stack-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Install dependencies
+        run: stack build --test --only-dependencies
+
+      - name: Build and test
+        run: stack test
