@@ -47,6 +47,7 @@ library
 executable fathom-exe
   main-is: Main.hs
   other-modules:
+      Shell.Draw
       Paths_fathom
   autogen-modules:
       Paths_fathom

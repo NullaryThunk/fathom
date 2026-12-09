@@ -11,6 +11,7 @@ import Brick
 import Control.Monad
 import qualified Graphics.Vty as V
 import Fathom.Mapping.Level
+import Shell.Draw
 
 main :: IO ()
 main = case starter of 
@@ -26,18 +27,11 @@ starter = do
 data ShellState = ShellState { fathom :: FathomState}
 
 app :: App ShellState () ()
-app = App   { appDraw = draw
+app = App   { appDraw = drawGame . fathom
             , appChooseCursor = chooseCursor
             , appHandleEvent = handleEvent
             , appStartEvent = startEvent
             , appAttrMap = buildAttrMap }
-
-draw :: ShellState -> [Widget ()]
-draw (ShellState ( FathomState pos _)) = [translateBy (worldToScreenPos pos)  (str "@")]
-
-worldToScreenPos :: Position -> Location
-worldToScreenPos (Position x y) = Location { loc = (x, y) }
-
 
 chooseCursor :: ShellState -> [CursorLocation ()] -> Maybe (CursorLocation ())
 chooseCursor _ [] = Nothing
