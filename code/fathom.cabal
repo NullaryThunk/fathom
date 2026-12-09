@@ -33,6 +33,7 @@ library
       Fathom.Rules.Decider
       Fathom.Rules.Evolver
       Fathom.State
+      Fathom.Turn
   other-modules:
       Paths_fathom
   autogen-modules:
