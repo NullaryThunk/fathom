@@ -1,5 +1,4 @@
-# Build Fathom binaries for Linux, macOS and Windows and attach them
-# to a GitHub Release. Runs when you push a version tag:
+# Make a GitHub Release with binaries when you push a version tag:
 #
 #   git tag v0.1.0
 #   git push origin v0.1.0
@@ -28,66 +27,6 @@ jobs:
 
   build:
     needs: create-release
-    name: ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # An older Ubuntu links against an older glibc, so the binary
-          # runs on more Linux distros.
-          - { os: ubuntu-22.04,   name: linux-x86_64,   exe: fathom-exe,     archive: tar.gz }
-          - { os: macos-latest,   name: macos-arm64,    exe: fathom-exe,     archive: tar.gz }
-          - { os: windows-latest, name: windows-x86_64, exe: fathom-exe.exe, archive: zip }
-
-    defaults:
-      run:
-        shell: bash
-        working-directory: code
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Install Stack
-        id: setup
-        uses: haskell-actions/setup@v2
-        with:
-          enable-stack: true
-          stack-no-global: true
-
-      - name: Find Stack's GHC folder
-        id: programs
-        run: echo "dir=$(stack path --programs)" >> "$GITHUB_OUTPUT"
-
-      # Same cache key as CI, so a release reuses what CI already built.
-      - name: Cache Stack
-        uses: actions/cache@v6
-        with:
-          path: |
-            ${{ steps.setup.outputs.stack-root }}
-            ${{ steps.programs.outputs.dir }}
-            code/.stack-work
-          key: stack-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('code/stack.yaml', 'code/stack.yaml.lock', 'code/package.yaml') }}
-          restore-keys: stack-${{ runner.os }}-${{ runner.arch }}-
-
-      - name: Build
-        run: stack build --copy-bins --local-bin-path dist
-
-      - name: Package
-        run: |
-          stem="fathom-${GITHUB_REF_NAME}-${{ matrix.name }}"
-          mkdir "$stem"
-          cp "dist/${{ matrix.exe }}" "$stem/"
-          cp ../LICENSE ../README.md "$stem/"
-          if [ "${{ matrix.archive }}" = zip ]; then
-            7z a "$stem.zip" "$stem"
-          else
-            strip "$stem/${{ matrix.exe }}"
-            tar czf "$stem.tar.gz" "$stem"
-          fi
-          echo "ASSET=$stem.${{ matrix.archive }}" >> "$GITHUB_ENV"
-
-      - name: Upload to the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" "$ASSET" --clobber
+    uses: ./.github/workflows/build-binaries.yml
+    with:
+      tag: ${{ github.ref_name }}
