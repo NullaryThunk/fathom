@@ -8,7 +8,7 @@ import Fathom.Geography.Rectangle
 import Fathom.Inhabitants.Core
 
 drawGame :: FathomState -> [Widget ()]
-drawGame fathom = (drawInhabitants (allInhabitants fathom)) ++ [drawLevel $ level fathom]
+drawGame fathom = (fmap drawInhabitant (allInhabitants fathom)) ++ [drawLevel $ level fathom]
 
 worldToScreenPos :: Position -> Location
 worldToScreenPos (Position x y) = Location { loc = (x, y) }
@@ -32,14 +32,10 @@ tileChar Nothing        = ' '
 tileChar (Just Floor)   = '.'
 tileChar (Just Wall)    = '#' 
 
-drawInhabitants :: [Inhabitant] -> [Widget ()]
-drawInhabitants inhabitants = fmap drawInhabitant inhabitants
-
 drawInhabitant :: Inhabitant -> Widget ()
 drawInhabitant i = translateBy (worldToScreenPos $ position i) (str $ inhabitantChar i)
 
-drawPlayer :: Position -> Widget ()
-drawPlayer pos = translateBy (worldToScreenPos pos) (str "@")
+
 
 inhabitantChar :: Inhabitant -> String
 inhabitantChar i = case controller i of
