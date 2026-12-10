@@ -3,8 +3,6 @@ module Main (main) where
 import Fathom.State
 import Fathom.Primitives
 import Fathom.Commands
-import Fathom.Rules.Evolver
-import Fathom.Rules.Decider
 import Fathom.Mapping.Generation
 import Fathom.Geography.Rectangle
 import Brick
