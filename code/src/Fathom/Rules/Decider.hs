@@ -16,8 +16,8 @@ decide actorId command fathom = case inhabitant fathom actorId of
 
 decideCommand :: Inhabitant -> InhabitantId -> Command -> FathomState -> Either DecideError [Event]
 
-decideCommand actor actorId (Move dir) (FathomState _ lvl) = case tileAt dest lvl of
-        Just Floor  ->  Right [InhabitantMoved actorId dest]
+decideCommand actor actorId (Move dir) fathom@(FathomState _ lvl) = case tileAt dest lvl of
+        Just Floor  -> if (occupied  dest fathom) then Left Bumped else  Right [InhabitantMoved actorId dest]
         _           ->  Left Bumped
         where dest = translate dir $ position actor
 
