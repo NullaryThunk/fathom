@@ -15,7 +15,7 @@ allInhabitants :: FathomState -> [Inhabitant]
 allInhabitants FathomState{ inhabitants = i} = Map.elems i
 
 initialiseInhabitants :: Position -> Map InhabitantId Inhabitant
-initialiseInhabitants p = Map.fromList [(InhabitantId 1 , Inhabitant { controller = Human, speed = 10, nextActionTime = 0, position = p})]
+initialiseInhabitants p = Map.fromList [(InhabitantId 1 , Inhabitant { controller = Human, speed = 10, nextActionTime = Time 0, position = p})]
 
 updateInhabitant :: (Inhabitant -> Inhabitant) -> InhabitantId -> FathomState  -> FathomState
 updateInhabitant f inhabitantId fathom = fathom { inhabitants = (Map.adjust f inhabitantId $ inhabitants fathom)}

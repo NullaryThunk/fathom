@@ -9,18 +9,26 @@ import Fathom.Inhabitants.Core
 
 decide :: InhabitantId -> Command -> FathomState -> Either DecideError [Event]
 
+decide actorId command fathom = case inhabitant fathom actorId of
+    Nothing -> Left $ InhabitantNotFound actorId
+    Just actor -> case decideCommand actor actorId command fathom of
+        Left reason -> Left reason
+        Right evts -> Right $ (InhabitantSpentTime actorId $ commandDuration actor command) : evts
 
-decide actorId (Move dir) fathom@(FathomState _ lvl) = case inhabitant fathom actorId of
-    Nothing     -> Left $ InhabitantNotFound actorId
-    Just actor  -> let dest = translate dir $ position actor in
-        case tileAt dest lvl of
-            Just Floor  ->  Right [InhabitantMoved actorId dest]
-            _           ->  Left Bumped
+decideCommand :: Inhabitant -> InhabitantId -> Command -> FathomState -> Either DecideError [Event]
 
-decide actorId Wait fathom = case inhabitant fathom actorId of 
-    Nothing     -> Left $ InhabitantNotFound actorId
-    Just _  -> Right [InhabitantWaited actorId]       
+decideCommand actor actorId (Move dir) (FathomState _ lvl) = case tileAt dest lvl of
+        Just Floor  ->  Right [InhabitantMoved actorId dest]
+        _           ->  Left Bumped
+        where dest = translate dir $ position actor
+
+decideCommand _ _ Wait _ = Right []
 
 data DecideError =  GenericError String 
                     | Bumped 
                     | InhabitantNotFound InhabitantId deriving (Show,Eq)
+
+commandDuration :: Inhabitant -> Command -> Duration
+commandDuration _ c = case c of
+    Wait -> Duration 10
+    Move _-> Duration 20

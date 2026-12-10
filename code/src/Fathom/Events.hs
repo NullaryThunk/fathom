@@ -4,5 +4,5 @@ import Fathom.Primitives
 import Fathom.Inhabitants.Core
 
 data Event  = InhabitantMoved InhabitantId Position 
-            | InhabitantWaited InhabitantId
+            | InhabitantSpentTime InhabitantId Duration
             deriving (Show, Eq)
