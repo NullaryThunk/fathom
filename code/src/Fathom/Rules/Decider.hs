@@ -16,7 +16,10 @@ decide actorId (Move dir) fathom@(FathomState _ lvl) = case inhabitant fathom ac
         case tileAt dest lvl of
             Just Floor  ->  Right [InhabitantMoved actorId dest]
             _           ->  Left Bumped
-        
+
+decide actorId Wait fathom = case inhabitant fathom actorId of 
+    Nothing     -> Left $ InhabitantNotFound actorId
+    Just _  -> Right [InhabitantWaited actorId]       
 
 data DecideError =  GenericError String 
                     | Bumped 
