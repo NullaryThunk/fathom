@@ -11,9 +11,8 @@ decide :: InhabitantId -> Command -> FathomState -> Either DecideError [Event]
 
 decide actorId command fathom = case inhabitant fathom actorId of
     Nothing -> Left $ InhabitantNotFound actorId
-    Just actor -> case decideCommand actor actorId command fathom of
-        Left reason -> Left reason
-        Right evts -> Right $ (InhabitantSpentTime actorId $ commandDuration actor command) : evts
+    Just actor -> (spent :) <$> decideCommand actor actorId command fathom 
+        where spent = (InhabitantSpentTime actorId $ commandDuration actor command)
 
 decideCommand :: Inhabitant -> InhabitantId -> Command -> FathomState -> Either DecideError [Event]
 
