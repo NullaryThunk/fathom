@@ -17,8 +17,5 @@ moveInhabitant p i = i {position = p}
 spendTime :: Duration -> Inhabitant -> Inhabitant
 spendTime d i = i {nextActionTime = after d $ nextActionTime i}
 
-after :: Duration -> Time -> Time
-after (Duration d) (Time t) = Time $ d + t
-
 isHuman :: Inhabitant -> Bool
 isHuman i = controller i == Human
