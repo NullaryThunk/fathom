@@ -1,4 +1,4 @@
-module Fathom.Turn(AwaitingHuman, awaitingState) where
+module Fathom.Turn(AwaitingHuman, awaitingState, runUntilHuman, act) where
 import Fathom.Inhabitants.Core (InhabitantId (..), Brain, Inhabitant (..), Controller (..), isHuman)
 import Fathom.State
 import qualified Data.Map as Map
@@ -11,16 +11,20 @@ import Fathom.Rules.Evolver
 data Turn = HumanTurn InhabitantId | ComputerTurn InhabitantId Brain deriving(Show, Eq)
 data AwaitingHuman = AwaitingHuman FathomState InhabitantId deriving(Show, Eq)
 
+act :: Command -> AwaitingHuman -> Maybe AwaitingHuman
+act command ah@(AwaitingHuman fathom actorId) = case step actorId command fathom of
+    Left _ -> Just ah
+    Right nextFathom -> runUntilHuman nextFathom
+
 runUntilHuman :: FathomState -> Maybe AwaitingHuman
-runUntilHuman fathom = case any isHuman (allInhabitants fathom) of
-    False -> Nothing
-    True -> case nextTurn fathom of 
-        Just (HumanTurn humanId) -> Just $ AwaitingHuman fathom humanId
-        Just (ComputerTurn computerId _) -> 
-            case step computerId Wait fathom of
-                Right nextFathom -> runUntilHuman nextFathom
-                Left _ -> Nothing
-        Nothing -> Nothing
+runUntilHuman fathom = if all (not . isHuman) (allInhabitants fathom) then Nothing else 
+        case nextTurn fathom of 
+            Just (HumanTurn humanId) -> Just $ AwaitingHuman fathom humanId
+            Just (ComputerTurn computerId _) -> 
+                case step computerId Wait fathom of
+                    Right nextFathom -> runUntilHuman nextFathom
+                    Left _ -> Nothing
+            Nothing -> Nothing
 
 
 step :: InhabitantId -> Command -> FathomState -> Either DecideError FathomState
