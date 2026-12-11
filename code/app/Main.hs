@@ -43,13 +43,18 @@ chooseCursor _ (l:_) = Just l
 
 handleEvent :: BrickEvent () () -> EventM () ShellState ()
 handleEvent (VtyEvent (V.EvKey (V.KChar 'q') [])) = halt
-handleEvent (VtyEvent (V.EvKey V.KUp []))       = tryCommand $ Move North
-handleEvent (VtyEvent (V.EvKey V.KDown []))     = tryCommand $ Move South
-handleEvent (VtyEvent (V.EvKey V.KLeft []))     = tryCommand $ Move West
-handleEvent (VtyEvent (V.EvKey V.KRight []))    = tryCommand $ Move East
-    
+handleEvent (VtyEvent (V.EvKey V.KUp []))       = tryMove North
+handleEvent (VtyEvent (V.EvKey V.KDown []))     = tryMove South
+handleEvent (VtyEvent (V.EvKey V.KLeft []))     = tryMove West
+handleEvent (VtyEvent (V.EvKey V.KRight []))    = tryMove East
+handleEvent (VtyEvent (V.EvKey (V.KChar 'h') [])) = tryMove West
+handleEvent (VtyEvent (V.EvKey (V.KChar 'j') [])) = tryMove South
+handleEvent (VtyEvent (V.EvKey (V.KChar 'k') [])) = tryMove North
+handleEvent (VtyEvent (V.EvKey (V.KChar 'l') [])) = tryMove East
 handleEvent _ = pure ()
 
+tryMove :: Fathom.Primitives.Direction -> EventM () ShellState ()
+tryMove d = tryCommand $ Move d
 
 tryCommand :: Command -> EventM () ShellState ()
 tryCommand command = do
