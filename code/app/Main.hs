@@ -45,22 +45,20 @@ chooseCursor _ (l:_) = Just l
 
 handleEvent :: BrickEvent () () -> EventM () ShellState ()
 handleEvent (VtyEvent (V.EvKey (V.KChar 'q') [])) = halt
-handleEvent (VtyEvent (V.EvKey V.KUp []))       = tryMove North
-handleEvent (VtyEvent (V.EvKey V.KDown []))     = tryMove South
-handleEvent (VtyEvent (V.EvKey V.KLeft []))     = tryMove West
-handleEvent (VtyEvent (V.EvKey V.KRight []))    = tryMove East
 handleEvent (VtyEvent (V.EvKey (key) [])) = case getCommandFromKey key of
-    Nothing -> halt
+    Nothing -> pure ()
     Just command -> tryCommand command
 
 handleEvent _ = pure ()
 
-keyMap :: Map Char Command
-keyMap = Map.fromList $ zip ['h', 'j', 'k', 'l', 'y','u','b','n'] (fmap Move [West, South, North, East, NorthWest, NorthEast, SouthWest, SouthEast])
+keyMap :: Map V.Key Command
+keyMap = Map.fromList $ 
+    zip [V.KChar 'h', V.KChar 'j', V.KChar 'k', V.KChar 'l', V.KChar 'y', V.KChar 'u',V.KChar 'b', V.KChar 'n'] (fmap Move [West, South, North, East, NorthWest, NorthEast, SouthWest, SouthEast])
+    ++ zip [V.KUp, V.KUpLeft, V.KUpRight, V.KDown, V.KDownLeft, V.KDownRight , V.KLeft, V.KRight] (fmap Move [ North, NorthWest, NorthEast, South, SouthWest, SouthEast, West, East])
 
 getCommandFromKey :: V.Key -> Maybe Command
-getCommandFromKey (V.KChar c) = Map.lookup c keyMap
-getCommandFromKey _ = Nothing
+getCommandFromKey key = Map.lookup key keyMap
+
 
 tryMove :: Fathom.Primitives.Direction -> EventM () ShellState ()
 tryMove d = tryCommand $ Move d
