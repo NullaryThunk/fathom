@@ -51,6 +51,10 @@ handleEvent (VtyEvent (V.EvKey (V.KChar 'h') [])) = tryMove West
 handleEvent (VtyEvent (V.EvKey (V.KChar 'j') [])) = tryMove South
 handleEvent (VtyEvent (V.EvKey (V.KChar 'k') [])) = tryMove North
 handleEvent (VtyEvent (V.EvKey (V.KChar 'l') [])) = tryMove East
+handleEvent (VtyEvent (V.EvKey (V.KChar 'y') [])) = tryMove NorthWest
+handleEvent (VtyEvent (V.EvKey (V.KChar 'u') [])) = tryMove NorthEast
+handleEvent (VtyEvent (V.EvKey (V.KChar 'b') [])) = tryMove SouthWest
+handleEvent (VtyEvent (V.EvKey (V.KChar 'n') [])) = tryMove SouthEast
 handleEvent _ = pure ()
 
 tryMove :: Fathom.Primitives.Direction -> EventM () ShellState ()
