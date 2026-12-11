@@ -54,14 +54,11 @@ handleEvent _ = pure ()
 keyMap :: Map V.Key Command
 keyMap = Map.fromList $ 
     zip [V.KChar 'h', V.KChar 'j', V.KChar 'k', V.KChar 'l', V.KChar 'y', V.KChar 'u',V.KChar 'b', V.KChar 'n'] (fmap Move [West, South, North, East, NorthWest, NorthEast, SouthWest, SouthEast])
-    ++ zip [V.KUp, V.KUpLeft, V.KUpRight, V.KDown, V.KDownLeft, V.KDownRight , V.KLeft, V.KRight] (fmap Move [ North, NorthWest, NorthEast, South, SouthWest, SouthEast, West, East])
+    ++ zip [V.KPageDown, V.KPageUp, V.KHome, V.KEnd, V.KUp, V.KUpLeft, V.KUpRight, V.KDown, V.KDownLeft, V.KDownRight , V.KLeft, V.KRight] (fmap Move [SouthEast, NorthEast, NorthWest, SouthWest, North, NorthWest, NorthEast, South, SouthWest, SouthEast, West, East])
 
 getCommandFromKey :: V.Key -> Maybe Command
 getCommandFromKey key = Map.lookup key keyMap
 
-
-tryMove :: Fathom.Primitives.Direction -> EventM () ShellState ()
-tryMove d = tryCommand $ Move d
 
 tryCommand :: Command -> EventM () ShellState ()
 tryCommand command = do
