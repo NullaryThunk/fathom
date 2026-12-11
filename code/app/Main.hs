@@ -11,6 +11,8 @@ import qualified Graphics.Vty as V
 import Fathom.Mapping.Level
 import Shell.Draw
 import Fathom.Turn
+import qualified Data.Map as Map
+import Data.Map
 
 main :: IO ()
 main = case starter of 
@@ -47,15 +49,18 @@ handleEvent (VtyEvent (V.EvKey V.KUp []))       = tryMove North
 handleEvent (VtyEvent (V.EvKey V.KDown []))     = tryMove South
 handleEvent (VtyEvent (V.EvKey V.KLeft []))     = tryMove West
 handleEvent (VtyEvent (V.EvKey V.KRight []))    = tryMove East
-handleEvent (VtyEvent (V.EvKey (V.KChar 'h') [])) = tryMove West
-handleEvent (VtyEvent (V.EvKey (V.KChar 'j') [])) = tryMove South
-handleEvent (VtyEvent (V.EvKey (V.KChar 'k') [])) = tryMove North
-handleEvent (VtyEvent (V.EvKey (V.KChar 'l') [])) = tryMove East
-handleEvent (VtyEvent (V.EvKey (V.KChar 'y') [])) = tryMove NorthWest
-handleEvent (VtyEvent (V.EvKey (V.KChar 'u') [])) = tryMove NorthEast
-handleEvent (VtyEvent (V.EvKey (V.KChar 'b') [])) = tryMove SouthWest
-handleEvent (VtyEvent (V.EvKey (V.KChar 'n') [])) = tryMove SouthEast
+handleEvent (VtyEvent (V.EvKey (key) [])) = case getCommandFromKey key of
+    Nothing -> halt
+    Just command -> tryCommand command
+
 handleEvent _ = pure ()
+
+keyMap :: Map Char Command
+keyMap = Map.fromList $ zip ['h', 'j', 'k', 'l', 'y','u','b','n'] (fmap Move [West, South, North, East, NorthWest, NorthEast, SouthWest, SouthEast])
+
+getCommandFromKey :: V.Key -> Maybe Command
+getCommandFromKey (V.KChar c) = Map.lookup c keyMap
+getCommandFromKey _ = Nothing
 
 tryMove :: Fathom.Primitives.Direction -> EventM () ShellState ()
 tryMove d = tryCommand $ Move d

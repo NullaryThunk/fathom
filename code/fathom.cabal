@@ -59,6 +59,7 @@ executable fathom-exe
   build-depends:
       base >=4.7 && <5
     , brick
+    , containers
     , fathom
     , vty
   default-language: Haskell2010

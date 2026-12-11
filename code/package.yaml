@@ -46,6 +46,7 @@ executables:
     - fathom
     - brick
     - vty
+    - containers
 
 tests:
   fathom-test:
