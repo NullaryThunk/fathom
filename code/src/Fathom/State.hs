@@ -1,7 +1,7 @@
 module Fathom.State(FathomState(..), inhabitant, allInhabitants, initialiseInhabitants, updateInhabitant, occupied) where
 
 import Fathom.Mapping.Level
-import Fathom.Inhabitants.Core (InhabitantId (..), Inhabitant (..), Controller (..))
+import Fathom.Inhabitants.Core (InhabitantId (..), Inhabitant (..), Controller (..), Brain (Chaser))
 import Fathom.Primitives
 import Data.Map ( Map ) 
 import qualified Data.Map as Map
@@ -17,7 +17,8 @@ allInhabitants FathomState{ inhabitants = i} = Map.elems i
 
 initialiseInhabitants :: Position -> Map InhabitantId Inhabitant
 initialiseInhabitants p = Map.fromList [
-    (InhabitantId 1 , Inhabitant { controller = Human, speed = 10, nextActionTime = Time 0, position = p})]
+    (InhabitantId 1 , Inhabitant { controller = Human, speed = 10, nextActionTime = Time 0, position = p}),
+    (InhabitantId 2 , Inhabitant { controller = Computer Chaser, speed = 10, nextActionTime = Time 0, position = (Position 5 5)})]
 
 updateInhabitant :: (Inhabitant -> Inhabitant) -> InhabitantId -> FathomState  -> FathomState
 updateInhabitant f inhabitantId fathom = fathom { inhabitants = (Map.adjust f inhabitantId $ inhabitants fathom)}
