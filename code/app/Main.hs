@@ -44,13 +44,9 @@ chooseCursor _ (l:_) = Just l
 
 handleEvent :: BrickEvent () () -> EventM () ShellState ()
 handleEvent (VtyEvent (V.EvKey (V.KChar 'q') [])) = halt
-handleEvent (VtyEvent (V.EvKey (key) [])) = case getCommandFromKey key of
-    Nothing -> pure ()
-    Just command -> tryCommand command
+handleEvent (VtyEvent (V.EvKey (key) [])) = maybe (pure()) tryCommand (getCommandFromKey key)
 
 handleEvent _ = pure ()
-
-
 
 tryCommand :: Command -> EventM () ShellState ()
 tryCommand command = do
