@@ -1,7 +1,7 @@
-module Fathom.State(FathomState(..), inhabitant, allInhabitants, initialiseInhabitants, updateInhabitant, occupied) where
+module Fathom.State(FathomState(..), inhabitant, allInhabitants, initialiseInhabitants, updateInhabitant, occupied, humanInhabitants) where
 
 import Fathom.Mapping.Level
-import Fathom.Inhabitants.Core (InhabitantId (..), Inhabitant (..), Controller (..), Brain (Chaser))
+import Fathom.Inhabitants.Core (InhabitantId (..), Inhabitant (..), Controller (..), Brain (Chaser), isHuman)
 import Fathom.Primitives
 import Data.Map ( Map ) 
 import qualified Data.Map as Map
@@ -25,3 +25,6 @@ updateInhabitant f inhabitantId fathom = fathom { inhabitants = (Map.adjust f in
 
 occupied :: Position -> FathomState -> Bool
 occupied p fathom = List.elem p $ fmap position $ inhabitants fathom  
+
+humanInhabitants :: FathomState -> [Inhabitant]
+humanInhabitants = List.filter isHuman . allInhabitants
