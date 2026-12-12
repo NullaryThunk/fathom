@@ -7,6 +7,7 @@ import Data.Ord (comparing)
 import Fathom.Rules.Decider (DecideError, decide)
 import Fathom.Commands
 import Fathom.Rules.Evolver
+import Fathom.Inhabitants.Brains
 
 data Turn = HumanTurn InhabitantId | ComputerTurn InhabitantId Brain deriving(Show, Eq)
 data AwaitingHuman = AwaitingHuman FathomState InhabitantId deriving(Show, Eq)
@@ -20,10 +21,13 @@ runUntilHuman :: FathomState -> Maybe AwaitingHuman
 runUntilHuman fathom = if all (not . isHuman) (allInhabitants fathom) then Nothing else 
         case nextTurn fathom of 
             Just (HumanTurn humanId) -> Just $ AwaitingHuman fathom humanId
-            Just (ComputerTurn computerId _) -> 
-                case step computerId Wait fathom of
+            Just (ComputerTurn computerId brain) -> 
+                case step computerId computerCommand fathom of
                     Right nextFathom -> runUntilHuman nextFathom
-                    Left _ -> Nothing
+                    Left _ -> case step computerId Wait fathom of
+                        Right waitedFathom -> runUntilHuman waitedFathom
+                        Left _ -> Nothing
+                where computerCommand = think brain computerId fathom
             Nothing -> Nothing
 
 
