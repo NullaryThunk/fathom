@@ -8,6 +8,7 @@ import Fathom.Rules.Decider (DecideError, decide)
 import Fathom.Commands
 import Fathom.Rules.Evolver
 import Fathom.Inhabitants.Brains
+import Fathom.Events
 
 data Turn = HumanTurn InhabitantId | ComputerTurn InhabitantId Brain deriving(Show, Eq)
 data AwaitingHuman = AwaitingHuman FathomState InhabitantId deriving(Show, Eq)
@@ -15,7 +16,7 @@ data AwaitingHuman = AwaitingHuman FathomState InhabitantId deriving(Show, Eq)
 act :: Command -> AwaitingHuman -> Maybe AwaitingHuman
 act command ah@(AwaitingHuman fathom actorId) = case step actorId command fathom of
     Left _ -> Just ah
-    Right nextFathom -> runUntilHuman nextFathom
+    Right (events, nextFathom) -> runUntilHuman nextFathom
 
 runUntilHuman :: FathomState -> Maybe AwaitingHuman
 runUntilHuman fathom = if all (not . isHuman) (allInhabitants fathom) then Nothing else 
@@ -23,17 +24,21 @@ runUntilHuman fathom = if all (not . isHuman) (allInhabitants fathom) then Nothi
             Just (HumanTurn humanId) -> Just $ AwaitingHuman fathom humanId
             Just (ComputerTurn computerId brain) -> 
                 case step computerId computerCommand fathom of
-                    Right nextFathom -> runUntilHuman nextFathom
+                    Right (events, nextFathom) -> runUntilHuman nextFathom
                     Left _ -> case step computerId Wait fathom of
-                        Right waitedFathom -> runUntilHuman waitedFathom
+                        Right (events, waitedFathom) -> runUntilHuman waitedFathom
                         Left _ -> Nothing
                 where computerCommand = think brain computerId fathom
             Nothing -> Nothing
 
 
-step :: InhabitantId -> Command -> FathomState -> Either DecideError FathomState
-step inhabitantId command fathom = foldl' evolve fathom <$> decide inhabitantId command fathom
+step :: InhabitantId -> Command -> FathomState -> Either DecideError ([Event],FathomState)
+step inhabitantId command fathom = case decide inhabitantId command fathom  of
+    Left decideError -> Left decideError
+    Right events -> Right (events, foldl' evolve fathom events)
         
+
+
 nextTurn :: FathomState -> Maybe Turn
 nextTurn f = toTurn <$> inhabitantNextToAct 
     where 
