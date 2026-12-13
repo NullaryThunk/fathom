@@ -11,6 +11,7 @@ import Fathom.Turn
 import Shell.State
 import Shell.Describe (describeEvent)
 import Data.Maybe
+import Fathom.State
 
 drawShell :: ShellState -> [Widget ()]
 drawShell s = gameWidgets ++ [ translateBy (worldToScreenPos $ Position 0 h) (drawMessageBox evts)]
@@ -25,36 +26,37 @@ drawMessageBox evts = vBox $ take 3 descriptions
     where descriptions = (fmap str . mapMaybe describeEvent) $ evts 
 
 drawGame :: FathomState -> [Widget ()]
-drawGame fathom = (fmap drawInhabitant (allInhabitants fathom)) ++ [drawLevel $ level fathom]
+drawGame fathom = [drawLevel fathom]
 
 worldToScreenPos :: Position -> Location
 worldToScreenPos (Position x y) = Location { loc = (x, y) }
 
-drawLevel :: Level -> Widget ()
-drawLevel lvl = vBox  $  fmap (str . (drawLevelRow lvl) ) ys
+drawLevel :: FathomState -> Widget ()
+drawLevel fathom@(FathomState _ lvl) = vBox  $  fmap (str . (drawLevelRow fathom) ) ys
     where
         (Rect (Position _ startY) _ height) = bounds lvl 
         ys = [startY .. startY + height - 1]
 
 
-drawLevelRow :: Level -> Int -> String
-drawLevelRow lvl y = fmap (tileChar . (flip tileAt) lvl) positions
+drawLevelRow :: FathomState -> Int -> String
+drawLevelRow fathom@(FathomState _ lvl) y = fmap (cellChar fathom) positions
     where
         (Rect (Position startX _) width _) = bounds lvl
         positions = fmap (\x -> Position x y) [startX..startX + width - 1]
 
+
+cellChar :: FathomState -> Position -> Char
+cellChar fathom@(FathomState _ lvl) pos = case inhabitantAt pos fathom of
+    Just i -> inhabitantChar i
+    Nothing -> tileChar $ tileAt pos lvl
 
 tileChar :: Maybe Tile -> Char
 tileChar Nothing        = ' '
 tileChar (Just Floor)   = '.'
 tileChar (Just Wall)    = '#' 
 
-drawInhabitant :: Inhabitant -> Widget ()
-drawInhabitant i = translateBy (worldToScreenPos $ position i) (str $ inhabitantChar i)
 
-
-
-inhabitantChar :: Inhabitant -> String
+inhabitantChar :: Inhabitant -> Char
 inhabitantChar i = case controller i of
-    Human   -> "@"
-    _       -> "g"
+    Human   -> '@'
+    _       -> 'g'
