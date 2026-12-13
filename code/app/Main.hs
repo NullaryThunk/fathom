@@ -19,7 +19,7 @@ main = case starter of
     Just (lvl, startPos) -> 
         let
             initialState = FathomState { inhabitants = initialiseInhabitants startPos, level = lvl}
-            mAwaiting = runUntilHuman initialState 
+            (events, mAwaiting) = runUntilHuman initialState 
         in case mAwaiting of
             Nothing -> putStrLn "Could not find a human controlled inhabitant in the game."        
             Just ah -> void $ defaultMain app $ (ShellState ah)
@@ -53,8 +53,8 @@ tryCommand command = do
     ah <- gets awaitingCommand
     
     case act command ah of
-        Just next -> put (ShellState next)
-        Nothing -> halt
+        (events, Just next) -> put (ShellState next)
+        _ -> halt
 
 startEvent :: EventM () ShellState ()
 startEvent = pure ()

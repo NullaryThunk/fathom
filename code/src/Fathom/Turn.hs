@@ -9,27 +9,29 @@ import Fathom.Commands
 import Fathom.Rules.Evolver
 import Fathom.Inhabitants.Brains
 import Fathom.Events
+import Data.Bifunctor
 
 data Turn = HumanTurn InhabitantId | ComputerTurn InhabitantId Brain deriving(Show, Eq)
 data AwaitingHuman = AwaitingHuman FathomState InhabitantId deriving(Show, Eq)
 
-act :: Command -> AwaitingHuman -> Maybe AwaitingHuman
+act :: Command -> AwaitingHuman -> ([Event], Maybe AwaitingHuman)
 act command ah@(AwaitingHuman fathom actorId) = case step actorId command fathom of
-    Left _ -> Just ah
-    Right (events, nextFathom) -> runUntilHuman nextFathom
+    Left _ -> ([], Just ah)
+    Right (events, nextFathom) -> first (events ++) $ runUntilHuman nextFathom
 
-runUntilHuman :: FathomState -> Maybe AwaitingHuman
-runUntilHuman fathom = if all (not . isHuman) (allInhabitants fathom) then Nothing else 
+runUntilHuman :: FathomState -> ([Event],Maybe AwaitingHuman)
+runUntilHuman fathom = if all (not . isHuman) (allInhabitants fathom) then noResult else 
         case nextTurn fathom of 
-            Just (HumanTurn humanId) -> Just $ AwaitingHuman fathom humanId
+            Just (HumanTurn humanId) -> ([], Just $ AwaitingHuman fathom humanId)
             Just (ComputerTurn computerId brain) -> 
                 case step computerId computerCommand fathom of
-                    Right (events, nextFathom) -> runUntilHuman nextFathom
+                    Right (events, nextFathom) -> first (events++) $ runUntilHuman nextFathom 
                     Left _ -> case step computerId Wait fathom of
-                        Right (events, waitedFathom) -> runUntilHuman waitedFathom
-                        Left _ -> Nothing
+                        Right (events, waitedFathom) -> first (events++) $ runUntilHuman waitedFathom
+                        Left _ -> noResult
                 where computerCommand = think brain computerId fathom
-            Nothing -> Nothing
+            Nothing -> noResult
+        where noResult = ([], Nothing)
 
 
 step :: InhabitantId -> Command -> FathomState -> Either DecideError ([Event],FathomState)
