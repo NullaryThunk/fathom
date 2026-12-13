@@ -61,7 +61,7 @@ tileChar lvl pos mTile = case mTile of
     (Just Floor)    ->  '.'
     (Just Wall)     -> case orthogonalNeighbours of
         (True, False, False, False) -> '│'
-        (False, False, True, False) -> '|'
+        (False, False, True, False) -> '│'
         (True, False, True,  False) -> '│'        
         (False, True, False, False) -> '─'
         (False, False, False, True) -> '─' 
@@ -70,7 +70,12 @@ tileChar lvl pos mTile = case mTile of
         (False, True, True,  False) -> '┌'
         (True, False, False,  True) -> '┘'
         (True, True, False,  False) -> '└'
-        _ -> '~' 
+        (False, True,  True,  True) -> '┬'
+        (True, True,  False,  True) -> '┴'
+        (True, True,  True,  False) -> '├'
+        (True, False,  True,  True) -> '┤'
+        (True, True, True, True)    -> '┼'
+        (False, False, False, False)-> '┼'
 
     where
         orthogonalNeighbours = (wallToThe North, wallToThe East, wallToThe South, wallToThe West)
