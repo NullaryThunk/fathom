@@ -11,12 +11,10 @@ import Fathom.Turn
 import Shell.State
 import Shell.Describe (describeEvent)
 import Data.Maybe
-import Fathom.State
 
 drawShell :: ShellState -> [Widget ()]
-drawShell s = gameWidgets ++ [ translateBy (worldToScreenPos $ Position 0 h) (drawMessageBox evts)]
+drawShell s = drawGame fathom : [ translateBy (worldToScreenPos $ Position 0 h) (drawMessageBox evts)]
     where 
-        gameWidgets = drawGame fathom
         fathom = fst . awaitingState . awaitingCommand $ s
         evts = lastEvents s
         (Rect _ _ h) =  bounds . level $ fathom
@@ -25,8 +23,8 @@ drawMessageBox :: [Event] -> Widget ()
 drawMessageBox evts = vBox $ take 3 descriptions
     where descriptions = (fmap str . mapMaybe describeEvent) $ evts 
 
-drawGame :: FathomState -> [Widget ()]
-drawGame fathom = [drawLevel fathom]
+drawGame :: FathomState -> Widget ()
+drawGame fathom = drawLevel fathom
 
 worldToScreenPos :: Position -> Location
 worldToScreenPos (Position x y) = Location { loc = (x, y) }
