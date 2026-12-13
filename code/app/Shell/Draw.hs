@@ -13,11 +13,9 @@ import Shell.Describe (describeEvent)
 import Data.Maybe
 
 drawShell :: ShellState -> [Widget ()]
-drawShell s = drawGame fathom : [ translateBy (worldToScreenPos $ Position 0 h) (drawMessageBox evts)]
+drawShell s = [vBox [drawGame fathom, (drawMessageBox $ lastEvents s)]]
     where 
         fathom = fst . awaitingState . awaitingCommand $ s
-        evts = lastEvents s
-        (Rect _ _ h) =  bounds . level $ fathom
 
 drawMessageBox :: [Event] -> Widget ()
 drawMessageBox evts = vBox $ take 3 descriptions
@@ -26,15 +24,11 @@ drawMessageBox evts = vBox $ take 3 descriptions
 drawGame :: FathomState -> Widget ()
 drawGame fathom = drawLevel fathom
 
-worldToScreenPos :: Position -> Location
-worldToScreenPos (Position x y) = Location { loc = (x, y) }
-
 drawLevel :: FathomState -> Widget ()
 drawLevel fathom@(FathomState _ lvl) = vBox  $  fmap (str . (drawLevelRow fathom) ) ys
     where
         (Rect (Position _ startY) _ height) = bounds lvl 
         ys = [startY .. startY + height - 1]
-
 
 drawLevelRow :: FathomState -> Int -> String
 drawLevelRow fathom@(FathomState _ lvl) y = fmap (cellChar fathom) positions
