@@ -14,7 +14,7 @@ import Data.Maybe
 import Shell.Layout
 
 drawShell :: ShellState -> [Widget ()]
-drawShell s = [vBox [drawGame fathom, (drawMessageBox $ lastEvents s)]]
+drawShell s = [vBox [str "Welcome to fathom", drawGame fathom, (drawMessageBox $ lastEvents s)]]
     where 
         fathom = fst . awaitingState . awaitingCommand $ s
 
