@@ -1,4 +1,4 @@
-module Main (main, ShellState (..)) where
+module Main (main) where
 
 import Fathom.State
 import Fathom.Primitives
@@ -12,7 +12,6 @@ import Fathom.Mapping.Level
 import Shell.Draw
 import Fathom.Turn
 import Shell.KeyMapping
-import Fathom.Events
 import Shell.State
 
 main :: IO ()

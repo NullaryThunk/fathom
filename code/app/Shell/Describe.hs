@@ -2,10 +2,11 @@ module Shell.Describe(describeEvent) where
 
 import Fathom.Events
 import Fathom.Geography.Position
+import Fathom.Inhabitants.Core
 
 describeEvent :: Event -> Maybe String
 describeEvent evt = case evt of
-    InhabitantMoved iid pos-> Just $ "Inhabitant " ++ show iid ++ " moved to" ++ describePosition pos ++ "."
+    InhabitantMoved (InhabitantId iid) pos-> Just $ "Inhabitant " ++ show iid ++ " moved to " ++ describePosition pos ++ "."
     InhabitantSpentTime _ _-> Nothing
 
 describePosition :: Position -> String
