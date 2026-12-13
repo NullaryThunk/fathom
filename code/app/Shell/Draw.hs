@@ -11,6 +11,7 @@ import Fathom.Turn
 import Shell.State
 import Shell.Describe (describeEvent)
 import Data.Maybe
+import Shell.Layout
 
 drawShell :: ShellState -> [Widget ()]
 drawShell s = [vBox [drawGame fathom, (drawMessageBox $ lastEvents s)]]
@@ -18,7 +19,7 @@ drawShell s = [vBox [drawGame fathom, (drawMessageBox $ lastEvents s)]]
         fathom = fst . awaitingState . awaitingCommand $ s
 
 drawMessageBox :: [Event] -> Widget ()
-drawMessageBox evts = vBox $ take 3 descriptions
+drawMessageBox evts = vBox $ take messageLines descriptions
     where descriptions = (fmap str . mapMaybe describeEvent) $ evts 
 
 drawGame :: FathomState -> Widget ()
@@ -32,7 +33,7 @@ drawLevel fathom = case maybeViewport of
         ys = [startY .. startY + height - 1]
     Nothing -> str "Invalid viewport"
     where
-        maybeViewport = viewport 60 30 $ position $ head $ humanInhabitants fathom
+        maybeViewport = viewport viewportWidth viewportHeight $ position $ head $ humanInhabitants fathom
 
 drawLevelRow :: FathomState -> Rectangle -> Int -> String
 drawLevelRow fathom lvlBounds y = fmap (cellChar fathom) positions

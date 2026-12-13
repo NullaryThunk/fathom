@@ -53,6 +53,7 @@ executable fathom-exe
       Shell.Describe
       Shell.Draw
       Shell.KeyMapping
+      Shell.Layout
       Shell.State
       Paths_fathom
   autogen-modules:
