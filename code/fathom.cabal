@@ -50,8 +50,10 @@ library
 executable fathom-exe
   main-is: Main.hs
   other-modules:
+      Shell.Describe
       Shell.Draw
       Shell.KeyMapping
+      Shell.State
       Paths_fathom
   autogen-modules:
       Paths_fathom

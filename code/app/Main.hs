@@ -1,4 +1,4 @@
-module Main (main) where
+module Main (main, ShellState (..)) where
 
 import Fathom.State
 import Fathom.Primitives
@@ -13,6 +13,7 @@ import Shell.Draw
 import Fathom.Turn
 import Shell.KeyMapping
 import Fathom.Events
+import Shell.State
 
 main :: IO ()
 main = case starter of 
@@ -30,10 +31,10 @@ starter = do
     rect <- mkRectangle (Position 1 1) 9 9
     room rect
 
-data ShellState = ShellState { awaitingCommand :: AwaitingHuman, lastEvents :: [Event]}
+
 
 app :: App ShellState () ()
-app = App   { appDraw = drawGame . fst . awaitingState . awaitingCommand
+app = App   { appDraw = drawShell
             , appChooseCursor = chooseCursor
             , appHandleEvent = handleEvent
             , appStartEvent = startEvent
@@ -64,7 +65,3 @@ startEvent = pure ()
 
 buildAttrMap :: ShellState -> AttrMap
 buildAttrMap _ = attrMap V.defAttr []
-
-    
-
-    
