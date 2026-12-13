@@ -51,12 +51,27 @@ viewport w h (Position x y) = mkRectangle o w h
 cellChar :: FathomState -> Position -> Char
 cellChar fathom@(FathomState _ lvl) pos = case inhabitantAt pos fathom of
     Just i -> inhabitantChar i
-    Nothing -> tileChar $ tileAt pos lvl
+    Nothing -> tileChar lvl pos $ tileAt pos lvl
 
-tileChar :: Maybe Tile -> Char
-tileChar Nothing        = ' '
-tileChar (Just Floor)   = '.'
-tileChar (Just Wall)    = '#' 
+
+
+tileChar :: Level -> Position -> Maybe Tile -> Char
+tileChar lvl pos mTile = case mTile of
+    Nothing         -> ' '
+    (Just Floor)    ->  '.'
+    (Just Wall)     -> case orthogonalNeighbours of
+        (True, False, False, False) -> '┴'
+        (True, False, True,  False) -> '│'
+        (False, True, False,  True) -> '─'
+        (False, False, True,  True) -> '┐'
+        (False, True, True,  False) -> '┌'
+        (True, False, False,  True) -> '┘'
+        (True, True, False,  False) -> '└'
+        _ -> '~' 
+
+    where
+        orthogonalNeighbours = (wallToThe North, wallToThe East, wallToThe South, wallToThe West)
+        wallToThe dir = tileAt (translate dir pos) lvl == Just Wall
 
 
 inhabitantChar :: Inhabitant -> Char
