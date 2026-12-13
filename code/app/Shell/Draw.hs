@@ -1,6 +1,6 @@
 module Shell.Draw (drawGame, drawShell) where
 
-import Brick
+import Brick hiding (viewport)
 import Fathom.Primitives
 import Fathom.State
 import Fathom.Mapping.Level
@@ -25,17 +25,27 @@ drawGame :: FathomState -> Widget ()
 drawGame fathom = drawLevel fathom
 
 drawLevel :: FathomState -> Widget ()
-drawLevel fathom@(FathomState _ lvl) = vBox  $  fmap (str . (drawLevelRow fathom) ) ys
-    where
-        (Rect (Position _ startY) _ height) = bounds lvl 
+drawLevel fathom = case maybeViewport of
+    Just lvlViewport -> vBox  $  fmap (str . (drawLevelRow fathom lvlViewport) ) ys
+        where 
+        (Rect (Position _ startY) _ height) = lvlViewport 
         ys = [startY .. startY + height - 1]
-
-drawLevelRow :: FathomState -> Int -> String
-drawLevelRow fathom@(FathomState _ lvl) y = fmap (cellChar fathom) positions
+    Nothing -> str "Invalid viewport"
     where
-        (Rect (Position startX _) width _) = bounds lvl
+        maybeViewport = viewport 60 30 $ position $ head $ humanInhabitants fathom
+
+drawLevelRow :: FathomState -> Rectangle -> Int -> String
+drawLevelRow fathom lvlBounds y = fmap (cellChar fathom) positions
+    where
+        (Rect (Position startX _) width _) = lvlBounds
         positions = fmap (\x -> Position x y) [startX..startX + width - 1]
 
+viewport :: Int -> Int -> Position -> Maybe Rectangle
+viewport w h (Position x y) = mkRectangle o w h
+    where 
+        (screenX, screenY) = (div x w, div y h)
+        (xOrigin, yOrigin) = (screenX * w, screenY * h)
+        o = Position xOrigin yOrigin
 
 cellChar :: FathomState -> Position -> Char
 cellChar fathom@(FathomState _ lvl) pos = case inhabitantAt pos fathom of
@@ -52,3 +62,4 @@ inhabitantChar :: Inhabitant -> Char
 inhabitantChar i = case controller i of
     Human   -> '@'
     _       -> 'g'
+

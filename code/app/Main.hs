@@ -27,7 +27,7 @@ main = case starter of
         
 starter :: Maybe (Level, Position)
 starter = do 
-    rect <- mkRectangle (Position 1 1) 9 9
+    rect <- mkRectangle (Position 1 1) 100 100
     room rect
 
 
