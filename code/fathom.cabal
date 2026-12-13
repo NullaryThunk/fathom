@@ -55,6 +55,7 @@ executable fathom-exe
       Shell.KeyMapping
       Shell.Layout
       Shell.State
+      Shell.Theme
       Paths_fathom
   autogen-modules:
       Paths_fathom
