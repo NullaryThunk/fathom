@@ -12,6 +12,8 @@ import Shell.State
 import Shell.Describe (describeEvent)
 import Data.Maybe
 import Shell.Layout
+import Shell.Theme (ThemeRole)
+import qualified Shell.Theme as Theme
 
 drawShell :: ShellState -> [Widget ()]
 drawShell s = [vBox [str "Welcome to fathom", drawGame fathom, (drawMessageBox $ lastEvents s)]]
@@ -27,7 +29,7 @@ drawGame fathom = drawLevel fathom
 
 drawLevel :: FathomState -> Widget ()
 drawLevel fathom = case maybeViewport of
-    Just lvlViewport -> vBox  $  fmap (str . (drawLevelRow fathom lvlViewport) ) ys
+    Just lvlViewport -> vBox  $  fmap ((drawLevelRow fathom lvlViewport) ) ys
         where 
         (Rect (Position _ startY) _ height) = lvlViewport 
         ys = [startY .. startY + height - 1]
@@ -35,11 +37,14 @@ drawLevel fathom = case maybeViewport of
     where
         maybeViewport = viewport viewportWidth viewportHeight $ position $ head $ humanInhabitants fathom
 
-drawLevelRow :: FathomState -> Rectangle -> Int -> String
-drawLevelRow fathom lvlBounds y = fmap (cellChar fathom) positions
+drawLevelRow :: FathomState -> Rectangle -> Int -> Widget ()
+drawLevelRow fathom lvlBounds y = hBox $ fmap drawCell $ fmap (cellChar fathom) positions
     where
         (Rect (Position startX _) width _) = lvlBounds
         positions = fmap (\x -> Position x y) [startX..startX + width - 1]
+
+drawCell :: (ThemeRole, Char) -> Widget ()
+drawCell (role, c) = withAttr (Theme.roleAttr role) (str [c])
 
 viewport :: Int -> Int -> Position -> Maybe Rectangle
 viewport w h (Position x y) = mkRectangle o w h
@@ -48,18 +53,18 @@ viewport w h (Position x y) = mkRectangle o w h
         (xOrigin, yOrigin) = (screenX * w, screenY * h)
         o = Position xOrigin yOrigin
 
-cellChar :: FathomState -> Position -> Char
+cellChar :: FathomState -> Position -> (ThemeRole, Char)
 cellChar fathom@(FathomState _ lvl) pos = case inhabitantAt pos fathom of
     Just i -> inhabitantChar i
     Nothing -> tileChar lvl pos $ tileAt pos lvl
 
 
 
-tileChar :: Level -> Position -> Maybe Tile -> Char
-tileChar lvl pos mTile = case mTile of
-    Nothing         -> ' '
-    (Just Floor)    ->  '.'
-    (Just Wall)     -> case orthogonalNeighbours of
+tileChar :: Level -> Position -> Maybe Tile -> (ThemeRole, Char)
+tileChar lvl pos mTile =  case mTile of
+    Nothing         -> (,) Theme.Empty ' '
+    (Just Floor)    -> (,) Theme.Floor  '.'
+    (Just Wall)     -> (,) Theme.Wall $ case orthogonalNeighbours of
         (True, False, False, False) -> '│'
         (False, False, True, False) -> '│'
         (True, False, True,  False) -> '│'        
@@ -82,8 +87,7 @@ tileChar lvl pos mTile = case mTile of
         wallToThe dir = tileAt (translate dir pos) lvl == Just Wall
 
 
-inhabitantChar :: Inhabitant -> Char
+inhabitantChar :: Inhabitant -> (ThemeRole, Char)
 inhabitantChar i = case controller i of
-    Human   -> '@'
-    _       -> 'g'
-
+    Human   -> (,) Theme.Player '@'
+    _       -> (,) Theme.Enemy 'g'
