@@ -12,6 +12,7 @@ import Fathom.Mapping.Level
 import Shell.Draw
 import Fathom.Turn
 import Shell.KeyMapping
+import Fathom.Events
 
 main :: IO ()
 main = case starter of 
@@ -19,17 +20,17 @@ main = case starter of
     Just (lvl, startPos) -> 
         let
             initialState = FathomState { inhabitants = initialiseInhabitants startPos, level = lvl}
-            (events, mAwaiting) = runUntilHuman initialState 
+            (_, mAwaiting) = runUntilHuman initialState 
         in case mAwaiting of
             Nothing -> putStrLn "Could not find a human controlled inhabitant in the game."        
-            Just ah -> void $ defaultMain app $ (ShellState ah)
+            Just ah -> void $ defaultMain app $ (ShellState ah [])
         
 starter :: Maybe (Level, Position)
 starter = do 
     rect <- mkRectangle (Position 1 1) 9 9
     room rect
 
-data ShellState = ShellState { awaitingCommand :: AwaitingHuman}
+data ShellState = ShellState { awaitingCommand :: AwaitingHuman, lastEvents :: [Event]}
 
 app :: App ShellState () ()
 app = App   { appDraw = drawGame . fst . awaitingState . awaitingCommand
@@ -52,9 +53,11 @@ tryCommand :: Command -> EventM () ShellState ()
 tryCommand command = do
     ah <- gets awaitingCommand
     
-    case act command ah of
-        (events, Just next) -> put (ShellState next)
-        _ -> halt
+    let (events, maybeNextAh) = act command ah
+    modify (\s -> s {lastEvents = events })
+    case maybeNextAh of
+        Just next -> modify (\s -> s { awaitingCommand = next } )
+        Nothing -> halt
 
 startEvent :: EventM () ShellState ()
 startEvent = pure ()
