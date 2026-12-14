@@ -13,6 +13,7 @@ import Shell.Draw
 import Fathom.Turn
 import Shell.KeyMapping
 import Shell.State
+import Shell.Theme (themeMap)
 
 main :: IO ()
 main = case starter of 
@@ -94,4 +95,4 @@ startEvent :: EventM () ShellState ()
 startEvent = pure ()
 
 buildAttrMap :: ShellState -> AttrMap
-buildAttrMap _ = attrMap V.defAttr []
+buildAttrMap _ = themeMap

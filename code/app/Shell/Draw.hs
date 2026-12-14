@@ -15,8 +15,23 @@ import Shell.Layout
 import Shell.Theme (ThemeRole)
 import qualified Shell.Theme as Theme
 
+requireSize :: Int -> Int -> Widget n -> Widget n
+requireSize minW minH content = Widget Greedy Greedy $ do
+    ctx <- getContext
+    if windowWidth ctx < minW || windowHeight ctx < minH 
+        then render (tooSmall ctx)
+        else render content
+
+tooSmall :: Context n -> Widget n
+tooSmall ctx = str $ "Fathom needs a terminal with a minimum size of " ++ minimumDisplay ++ ". Yours is " ++ actualDisplay
+    where 
+        actualWidth = show $ windowWidth ctx 
+        actualHeight = show $ windowHeight ctx
+        actualDisplay = actualWidth ++ "x" ++ actualHeight
+        minimumDisplay = show minimumTerminalWidth ++ "x" ++ show minimumTerminalHeight
+
 drawShell :: ShellState -> [Widget ()]
-drawShell s = [vBox [str "Welcome to fathom", drawGame fathom, (drawMessageBox $ lastEvents s)]]
+drawShell s = [requireSize minimumTerminalWidth minimumTerminalHeight $ vBox [str "Welcome to fathom", drawGame fathom, (drawMessageBox $ lastEvents s)]]
     where 
         fathom = fst . awaitingState . awaitingCommand $ s
 
