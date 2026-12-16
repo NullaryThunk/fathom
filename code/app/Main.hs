@@ -14,6 +14,7 @@ import Fathom.Turn
 import Shell.KeyMapping
 import Shell.State
 import Shell.Theme (themeMap)
+import Shell.Action
 
 main :: IO ()
 main = case starter of 
@@ -62,8 +63,6 @@ wallTestLayout =
     , (23, 12, 1, 4, Remove)
     ]
 
-
-
 app :: App ShellState () ()
 app = App   { appDraw = drawShell
             , appChooseCursor = chooseCursor
@@ -76,9 +75,10 @@ chooseCursor _ [] = Nothing
 chooseCursor _ (l:_) = Just l
 
 handleEvent :: BrickEvent () () -> EventM () ShellState ()
-handleEvent (VtyEvent (V.EvKey (V.KChar 'q') [])) = halt
-handleEvent (VtyEvent (V.EvKey key [])) = maybe (pure()) tryCommand (getCommandFromKey key)
-
+handleEvent (VtyEvent (V.EvKey key [])) = case getActionFromKey key of
+    Just (Do cmd) -> tryCommand cmd
+    Just (Quit) -> halt
+    Nothing -> pure ()
 handleEvent _ = pure ()
 
 tryCommand :: Command -> EventM () ShellState ()

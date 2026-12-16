@@ -50,6 +50,7 @@ library
 executable fathom-exe
   main-is: Main.hs
   other-modules:
+      Shell.Action
       Shell.Describe
       Shell.Draw
       Shell.KeyMapping

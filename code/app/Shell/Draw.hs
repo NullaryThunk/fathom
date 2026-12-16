@@ -23,11 +23,9 @@ requireSize minW minH content = Widget Greedy Greedy $ do
         else render content
 
 tooSmall :: Context n -> Widget n
-tooSmall ctx = str $ "Fathom needs a terminal with a minimum size of " ++ minimumDisplay ++ ". Yours is " ++ actualDisplay
-    where 
-        actualWidth = show $ windowWidth ctx 
-        actualHeight = show $ windowHeight ctx
-        actualDisplay = actualWidth ++ "x" ++ actualHeight
+tooSmall ctx = strWrap $ "Fathom needs a terminal with a minimum size of " ++ minimumDisplay ++ ". Yours is " ++ actualDisplay
+    where  
+        actualDisplay = (show $ windowWidth ctx)  ++ "x" ++ (show $ windowHeight ctx)
         minimumDisplay = show minimumTerminalWidth ++ "x" ++ show minimumTerminalHeight
 
 drawShell :: ShellState -> [Widget ()]
@@ -73,8 +71,6 @@ cellChar fathom@(FathomState _ lvl) pos = case inhabitantAt pos fathom of
     Just i -> inhabitantChar i
     Nothing -> tileChar lvl pos $ tileAt pos lvl
 
-
-
 tileChar :: Level -> Position -> Maybe Tile -> (ThemeRole, Char)
 tileChar lvl pos mTile =  case mTile of
     Nothing         -> (,) Theme.Empty ' '
@@ -100,7 +96,6 @@ tileChar lvl pos mTile =  case mTile of
     where
         orthogonalNeighbours = (wallToThe North, wallToThe East, wallToThe South, wallToThe West)
         wallToThe dir = tileAt (translate dir pos) lvl == Just Wall
-
 
 inhabitantChar :: Inhabitant -> (ThemeRole, Char)
 inhabitantChar i = case controller i of
