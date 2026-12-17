@@ -25,7 +25,7 @@ main = case starter of
             (_, mAwaiting) = runUntilHuman initialState 
         in case mAwaiting of
             Nothing -> putStrLn "Could not find a human controlled inhabitant in the game."        
-            Just ah -> void $ defaultMain app $ (ShellState ah [])
+            Just ah -> void $ defaultMain app $ (Playing ah [])
         
 starter :: Maybe (Level, Position)
 starter = traverse toInstruction wallTestLayout >>= rooms
@@ -75,21 +75,21 @@ chooseCursor _ [] = Nothing
 chooseCursor _ (l:_) = Just l
 
 handleEvent :: BrickEvent () () -> EventM () ShellState ()
-handleEvent (VtyEvent (V.EvKey key [])) = case getActionFromKey key of
-    Just (Do cmd) -> tryCommand cmd
-    Just (Quit) -> halt
-    Nothing -> pure ()
+handleEvent (VtyEvent (V.EvKey key [])) = do
+    s <- get 
+    case s of 
+        Welcome -> halt
+        Playing ah _ ->
+            case getActionFromKey key of
+            Just (Do cmd) -> do put (updatePlaying cmd ah)
+            Just (Quit) -> halt
+            Nothing -> pure ()
 handleEvent _ = pure ()
 
-tryCommand :: Command -> EventM () ShellState ()
-tryCommand command = do
-    ah <- gets awaitingCommand
-    
-    let (events, maybeNextAh) = act command ah
-    modify (\s -> s {lastEvents = events })
-    case maybeNextAh of
-        Just next -> modify (\s -> s { awaitingCommand = next } )
-        Nothing -> halt
+updatePlaying:: Command -> AwaitingHuman -> ShellState
+updatePlaying command ah = case act command ah of
+    (events, Just newAh) -> Playing newAh events
+    (_, Nothing) -> Welcome
 
 startEvent :: EventM () ShellState ()
 startEvent = pure ()

@@ -29,9 +29,9 @@ tooSmall ctx = strWrap $ "Fathom needs a terminal with a minimum size of " ++ mi
         minimumDisplay = show minimumTerminalWidth ++ "x" ++ show minimumTerminalHeight
 
 drawShell :: ShellState -> [Widget ()]
-drawShell s = [requireSize minimumTerminalWidth minimumTerminalHeight $ vBox [str "Welcome to fathom", drawGame fathom, (drawMessageBox $ lastEvents s)]]
-    where 
-        fathom = fst . awaitingState . awaitingCommand $ s
+drawShell (Playing ah evts) = [requireSize minimumTerminalWidth minimumTerminalHeight $ vBox [str "Welcome to fathom", drawGame fathom, (drawMessageBox evts)]]
+    where fathom = fst . awaitingState $ ah
+drawShell Welcome = [str "Welcome"]
 
 drawMessageBox :: [Event] -> Widget ()
 drawMessageBox evts = vBox $ take messageLines descriptions
