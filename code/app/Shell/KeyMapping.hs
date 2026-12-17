@@ -1,4 +1,5 @@
-module Shell.KeyMapping(keyMap, getCommandFromKey, getActionFromKey) where
+
+module Shell.KeyMapping(keyMap, getActionFromKey) where
 
 import Data.Map(Map)
 import qualified Data.Map as Map
@@ -6,7 +7,6 @@ import qualified Graphics.Vty as V
 import Fathom.Commands
 import Fathom.Geography.Direction
 import Shell.Action
-
 
 playingKeys :: Map V.Key (Action Command)
 playingKeys = Map.insert (V.KChar 'q') Quit $ fmap Do keyMap 
@@ -39,9 +39,6 @@ keyMap = Map.fromList
     , (V.KChar '5', Wait)
     , (V.KChar '.', Wait)
     ]
-
-getCommandFromKey :: V.Key -> Maybe Command
-getCommandFromKey key = Map.lookup key keyMap
 
 getActionFromKey :: V.Key -> Maybe (Action Command)
 getActionFromKey key = Map.lookup key playingKeys
