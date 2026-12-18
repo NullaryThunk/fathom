@@ -55,6 +55,7 @@ executable fathom-exe
       Shell.Draw
       Shell.KeyMapping
       Shell.Layout
+      Shell.NewGame
       Shell.State
       Shell.Theme
       Paths_fathom
