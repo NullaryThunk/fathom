@@ -8,8 +8,12 @@ import Fathom.Commands
 import Fathom.Geography.Direction
 import Shell.Action
 
+
 playingKeys :: Map V.Key (Action Command)
 playingKeys = Map.insert (V.KChar 'q') Quit $ fmap Do keyMap 
+
+welcomeKeys :: Map V.Key (Action WelcomeAction)
+welcomeKeys = Map.insert (V.KChar 'q') Quit $ Map.fromList [ (V.KEnter, Do StartGame )]
 
 keyMap :: Map V.Key Command
 keyMap = Map.fromList

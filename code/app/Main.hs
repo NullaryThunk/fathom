@@ -1,3 +1,4 @@
+{-# LANGUAGE EmptyCase #-}
 module Main (main) where
 
 import Fathom.Commands
@@ -11,6 +12,7 @@ import Shell.Theme (themeMap)
 import Shell.Action
 import Shell.NewGame
 import Control.Monad
+import Data.Maybe
 
 main :: IO ()
 main = case newGame of 
@@ -40,10 +42,14 @@ handleEvent (VtyEvent (V.EvKey key [])) = do
             Nothing -> pure ()
 handleEvent _ = pure ()
 
-updatePlaying:: Command -> AwaitingHuman -> ShellState
+updatePlaying :: Command -> AwaitingHuman -> ShellState
 updatePlaying command ah = case act command ah of
     (events, Just newAh) -> Playing newAh events
     (_, Nothing) -> Welcome
+
+updateWelcome :: WelcomeAction -> ShellState
+updateWelcome StartGame = fromMaybe Welcome newGame
+            
 
 startEvent :: EventM () ShellState ()
 startEvent = pure ()
