@@ -20,7 +20,7 @@ main :: IO ()
 main = void $ defaultMain app Welcome
  
 app :: App ShellState () ()
-app = App   { appDraw = drawShell
+app = App   { appDraw = drawScreen
             , appChooseCursor = chooseCursor
             , appHandleEvent = handleEvent
             , appStartEvent = startEvent

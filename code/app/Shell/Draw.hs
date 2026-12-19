@@ -1,4 +1,4 @@
-module Shell.Draw (drawGame, drawShell) where
+module Shell.Draw (drawGame, drawShell, drawScreen) where
 
 import Brick hiding (viewport)
 import Fathom.Primitives
@@ -14,6 +14,7 @@ import Data.Maybe
 import Shell.Layout
 import Shell.Theme (ThemeRole)
 import qualified Shell.Theme as Theme
+import qualified Data.List as List
 
 requireSize :: Int -> Int -> Widget n -> Widget n
 requireSize minW minH content = Widget Greedy Greedy $ do
@@ -28,11 +29,13 @@ tooSmall ctx = strWrap $ "Fathom needs a terminal with a minimum size of " ++ mi
         actualDisplay = (show $ windowWidth ctx)  ++ "x" ++ (show $ windowHeight ctx)
         minimumDisplay = show minimumTerminalWidth ++ "x" ++ show minimumTerminalHeight
 
-drawShell :: ShellState -> [Widget ()]
-drawShell s = [fixedRequiredSize $ case s of
-    (Playing ah evts) -> drawPlaying ah evts
-    Welcome -> drawWelcome]
+drawScreen :: ShellState -> [Widget ()]
+drawScreen  = List.singleton . fixedRequiredSize . drawShell
     where fixedRequiredSize = requireSize minimumTerminalWidth minimumTerminalHeight 
+
+drawShell :: ShellState -> Widget ()
+drawShell Welcome = drawWelcome
+drawShell (Playing ah evts) = drawPlaying ah evts
 
 drawPlaying :: AwaitingHuman -> [Event] -> Widget ()
 drawPlaying ah evts = vBox [str "Welcome to fathom", drawGame fathom, (drawMessageBox evts)]
