@@ -33,14 +33,14 @@ fixedRequiredSize = requireSize minimumTerminalWidth minimumTerminalHeight
 
 drawShell :: ShellState -> [Widget ()]
 drawShell (Playing ah evts) = [fixedRequiredSize $ drawPlaying ah evts] 
-drawShell Welcome = drawWelcome
+drawShell Welcome = [fixedRequiredSize drawWelcome]
 
 drawPlaying :: AwaitingHuman -> [Event] -> Widget ()
 drawPlaying ah evts = vBox [str "Welcome to fathom", drawGame fathom, (drawMessageBox evts)]
     where fathom = fst . awaitingState $ ah
 
-drawWelcome :: [Widget ()]
-drawWelcome = [str "Welcome"] 
+drawWelcome :: Widget ()
+drawWelcome = str "Welcome" 
     
 drawMessageBox :: [Event] -> Widget ()
 drawMessageBox evts = vBox $ take messageLines descriptions
