@@ -53,6 +53,10 @@ executable fathom-exe
       Shell.Action
       Shell.Describe
       Shell.Draw
+      Shell.Draw.Map
+      Shell.Draw.MinimumSize
+      Shell.Draw.Playing
+      Shell.Draw.Welcome
       Shell.KeyMapping
       Shell.Layout
       Shell.NewGame
