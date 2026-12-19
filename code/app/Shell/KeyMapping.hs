@@ -1,5 +1,5 @@
 
-module Shell.KeyMapping(keyMap, welcomeKeys, playingKeys) where
+module Shell.KeyMapping(welcomeKeys, playingKeys) where
 
 import Data.Map(Map)
 import qualified Data.Map as Map

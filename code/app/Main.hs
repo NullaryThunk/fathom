@@ -14,6 +14,7 @@ import Shell.NewGame
 import Control.Monad
 import Data.Maybe
 import qualified Data.Map as Map
+import Data.Map (Map)
 
 main :: IO ()
 main = void $ defaultMain app Welcome
@@ -33,18 +34,16 @@ handleEvent :: BrickEvent () () -> EventM () ShellState ()
 handleEvent (VtyEvent (V.EvKey key [])) = do
     s <- get 
     case s of 
-        Welcome -> 
-            case Map.lookup key welcomeKeys of
-                Just (Do action) -> do put (updateWelcome action)
-                Just (Quit) -> halt
-                Nothing -> pure()
-        Playing ah _ ->
-            case Map.lookup key playingKeys of
-                Just (Do cmd) -> do put (updatePlaying cmd ah)
-                Just (Quit) -> halt
-                Nothing -> pure ()
+        Welcome -> runKey welcomeKeys updateWelcome key
+        Playing ah _ -> runKey playingKeys (flip updatePlaying $ ah) key
 handleEvent _ = pure ()
 
+runKey :: Map V.Key (Action a) -> (a -> ShellState) -> V.Key -> EventM () ShellState ()
+runKey  keyMap f key = case Map.lookup key keyMap of
+    Just (Do action) -> do put (f action)
+    Just (Quit) -> halt
+    Nothing -> pure ()
+    
 updatePlaying :: Command -> AwaitingHuman -> ShellState
 updatePlaying command ah = case act command ah of
     (events, Just newAh) -> Playing newAh events
