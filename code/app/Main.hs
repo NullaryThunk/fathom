@@ -15,10 +15,8 @@ import Control.Monad
 import Data.Maybe
 
 main :: IO ()
-main = case newGame of 
-    Nothing -> putStrLn "Could not start the game."
-    Just screen -> void $ defaultMain app screen
-   
+main = void $ defaultMain app Welcome
+ 
 app :: App ShellState () ()
 app = App   { appDraw = drawShell
             , appChooseCursor = chooseCursor
@@ -50,7 +48,6 @@ updatePlaying command ah = case act command ah of
 updateWelcome :: WelcomeAction -> ShellState
 updateWelcome StartGame = fromMaybe Welcome newGame
             
-
 startEvent :: EventM () ShellState ()
 startEvent = pure ()
 
