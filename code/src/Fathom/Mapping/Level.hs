@@ -1,4 +1,4 @@
-module Fathom.Mapping.Level(Level, cellAt, fromFloor, bounds) where
+module Fathom.Mapping.Level(Level, cellAt, fromFloor, bounds, updateCell) where
 
 import Data.Map(Map)
 import qualified Data.Map as Map
@@ -35,4 +35,8 @@ setTile :: Cell -> Set Position -> Map Position Cell
 setTile t = Map.fromSet $ const t
 
 bounds :: Level -> Rectangle
-bounds (Level _ b) = b        
+bounds (Level _ b) = b
+
+
+updateCell :: (Cell -> Cell) -> Position -> Level -> Level
+updateCell f p (Level cells r) = Level (Map.adjust f p $ cells) r
