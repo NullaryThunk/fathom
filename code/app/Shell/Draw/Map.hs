@@ -14,14 +14,16 @@ drawGame :: FathomState -> Widget ()
 drawGame fathom = drawLevel fathom
 
 drawLevel :: FathomState -> Widget ()
-drawLevel fathom = case maybeViewport of
-    Just lvlViewport -> vBox  $  fmap ((drawLevelRow fathom lvlViewport) ) ys
+drawLevel fathom = case humanInhabitants fathom of
+    [] -> str "No player"
+    (human:_) -> case maybeViewport of
+        Just lvlViewport -> vBox  $  fmap ((drawLevelRow fathom lvlViewport) ) ys
+            where
+            (Rect (Position _ startY) _ height) = lvlViewport
+            ys = [startY .. startY + height - 1]
+        Nothing -> str "Invalid viewport"
         where
-        (Rect (Position _ startY) _ height) = lvlViewport
-        ys = [startY .. startY + height - 1]
-    Nothing -> str "Invalid viewport"
-    where
-        maybeViewport = viewport viewportWidth viewportHeight $ position $ head $ humanInhabitants fathom
+            maybeViewport = viewport viewportWidth viewportHeight $ position human 
 
 drawLevelRow :: FathomState -> Rectangle -> Int -> Widget ()
 drawLevelRow fathom lvlBounds y = hBox $ fmap drawCell $ fmap (cellChar fathom) positions
