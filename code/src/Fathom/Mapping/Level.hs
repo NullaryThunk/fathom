@@ -1,4 +1,4 @@
-module Fathom.Mapping.Level(Level, Tile(..), tileAt, fromFloor, bounds) where
+module Fathom.Mapping.Level(Level, cellAt, fromFloor, bounds) where
 
 import Data.Map(Map)
 import qualified Data.Map as Map
@@ -7,20 +7,19 @@ import qualified Data.Set as Set
 import Fathom.Primitives
 import Fathom.Geography.Direction
 import Fathom.Geography.Rectangle
+import Fathom.Mapping.Cell
 
-data Tile = Wall | Floor deriving (Show, Eq)
+data Level = Level (Map Position Cell) Rectangle deriving (Show, Eq)
 
-data Level = Level (Map Position Tile) Rectangle deriving (Show, Eq)
-
-tileAt :: Position -> Level -> Maybe Tile
-tileAt p (Level t _) = Map.lookup p t
+cellAt :: Position -> Level -> Maybe Cell
+cellAt p (Level t _) = Map.lookup p t
 
 fromFloor :: Set Position -> Maybe Level
 fromFloor floorPositions
     | Set.null floorPositions   = Nothing
     | otherwise                 = do 
         lvlBounds <- mkRectangle origin width height
-        let lvlTiles = setTile Wall borderNeighbours <> setTile Floor floorPositions
+        let lvlTiles = setTile wallCell borderNeighbours <> setTile floorCell floorPositions
         return (Level lvlTiles lvlBounds)
     where 
         allNeighbours = foldMap neighbours floorPositions
@@ -32,7 +31,7 @@ fromFloor floorPositions
         width = (xPos farCorner - xPos origin) + 1
         height = (yPos farCorner - yPos origin) + 1
 
-setTile :: Tile -> Set Position -> Map Position Tile
+setTile :: Cell -> Set Position -> Map Position Cell
 setTile t = Map.fromSet $ const t
 
 bounds :: Level -> Rectangle

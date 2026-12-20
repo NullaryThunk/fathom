@@ -9,6 +9,8 @@ import Fathom.Inhabitants.Core
 import Shell.Layout
 import Shell.Theme (ThemeRole)
 import qualified Shell.Theme as Theme
+import Fathom.Mapping.Cell
+import Fathom.Rules.Axioms.CellAxioms
 
 drawGame :: FathomState -> Widget ()
 drawGame = drawLevel
@@ -44,34 +46,34 @@ viewport w h (Position x y) = mkRectangle o w h
 cellChar :: FathomState -> Position -> (ThemeRole, Char)
 cellChar fathom@(FathomState _ lvl) pos = case inhabitantAt pos fathom of
     Just i -> inhabitantChar i
-    Nothing -> tileChar lvl pos $ tileAt pos lvl
+    Nothing -> tileChar lvl pos $ cellAt pos lvl
 
-tileChar :: Level -> Position -> Maybe Tile -> (ThemeRole, Char)
+tileChar :: Level -> Position -> Maybe Cell -> (ThemeRole, Char)
 tileChar lvl pos mTile =  case mTile of
     Nothing         -> (,) Theme.Empty ' '
-    (Just Floor)    -> (,) Theme.Floor  '.'
-    (Just Wall)     -> (,) Theme.Wall $ case orthogonalNeighbours of
-        (True, False, False, False) -> '│'
-        (False, False, True, False) -> '│'
-        (True, False, True,  False) -> '│'
-        (False, True, False, False) -> '─'
-        (False, False, False, True) -> '─'
-        (False, True, False,  True) -> '─'
-        (False, False, True,  True) -> '┐'
-        (False, True, True,  False) -> '┌'
-        (True, False, False,  True) -> '┘'
-        (True, True, False,  False) -> '└'
-        (False, True,  True,  True) -> '┬'
-        (True, True,  False,  True) -> '┴'
-        (True, True,  True,  False) -> '├'
-        (True, False,  True,  True) -> '┤'
-        (True, True, True, True)    -> '┼'
-        (False, False, False, False)-> '┼'
+    Just cell
+        | isFloor cell  -> (,) Theme.Floor  '.'
+        | otherwise     -> (,) Theme.Wall $ case orthogonalNeighbours of
+            (True, False, False, False) -> '│'
+            (False, False, True, False) -> '│'
+            (True, False, True,  False) -> '│'
+            (False, True, False, False) -> '─'
+            (False, False, False, True) -> '─'
+            (False, True, False,  True) -> '─'
+            (False, False, True,  True) -> '┐'
+            (False, True, True,  False) -> '┌'
+            (True, False, False,  True) -> '┘'
+            (True, True, False,  False) -> '└'
+            (False, True,  True,  True) -> '┬'
+            (True, True,  False,  True) -> '┴'
+            (True, True,  True,  False) -> '├'
+            (True, False,  True,  True) -> '┤'
+            (True, True, True, True)    -> '┼'
+            (False, False, False, False)-> '┼'
 
     where
         orthogonalNeighbours = (wallToThe North, wallToThe East, wallToThe South, wallToThe West)
-        wallToThe dir = tileAt (translate dir pos) lvl == Just Wall
-
+        wallToThe dir = maybe False (not . isFloor) $ cellAt (translate dir pos) lvl
 inhabitantChar :: Inhabitant -> (ThemeRole, Char)
 inhabitantChar i = case controller i of
     Human   -> (,) Theme.Player '@'
