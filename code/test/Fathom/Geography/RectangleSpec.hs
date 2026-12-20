@@ -41,7 +41,7 @@ positionsInSpec = do
                 prop "Set size is width * height" $
                     \p w h -> w > 0 && h > 0 ==> positionsIn <$> mkRectangle p w h `shouldSatisfy` maybe False (\set -> Set.size set == w * h)
                 prop "Set contains origin" $
-                    \p w h -> w > 0 && h > 0 ==> positionsIn <$> mkRectangle p w h `shouldSatisfy` maybe False (\set -> Set.member p set)
+                    \p w h -> w > 0 && h > 0 ==> positionsIn <$> mkRectangle p w h `shouldSatisfy` maybe False (Set.member p)
                 prop "All positions within correct manhattan distance of origin" $
                     \p w h -> w > 0 && h > 0 ==> positionsIn <$> mkRectangle p w h `shouldSatisfy` maybe False (all (\e -> manhattan p e <= (w -1) + (h -1))) 
                 prop "All X positions within correct distance of origin." $

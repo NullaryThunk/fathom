@@ -17,8 +17,8 @@ translate SouthWest pos = translate South . translate West $ pos
 translate SouthEast pos = translate South . translate East $ pos
 
 walk :: Position -> [Direction] -> Position
-walk p ds = foldr translate p ds
+walk = foldr translate
 
 neighbours :: Position -> Set Position
-neighbours p = Set.fromList $ fmap (flip translate p)  dirs
+neighbours p = Set.fromList $ fmap (`translate` p)  dirs
     where dirs = [minBound..maxBound] :: [Direction]

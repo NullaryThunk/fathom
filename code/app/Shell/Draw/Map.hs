@@ -11,7 +11,7 @@ import Shell.Theme (ThemeRole)
 import qualified Shell.Theme as Theme
 
 drawGame :: FathomState -> Widget ()
-drawGame fathom = drawLevel fathom
+drawGame = drawLevel
 
 drawLevel :: FathomState -> Widget ()
 drawLevel fathom = case humanInhabitants fathom of
@@ -29,7 +29,7 @@ drawLevelRow :: FathomState -> Rectangle -> Int -> Widget ()
 drawLevelRow fathom lvlBounds y = hBox $ fmap drawCell $ fmap (cellChar fathom) positions
     where
         (Rect (Position startX _) width _) = lvlBounds
-        positions = fmap (\x -> Position x y) [startX..startX + width - 1]
+        positions = fmap (`Position` y) [startX..startX + width - 1]
 
 drawCell :: (ThemeRole, Char) -> Widget ()
 drawCell (role, c) = withAttr (Theme.roleAttr role) (str [c])

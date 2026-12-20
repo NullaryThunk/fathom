@@ -33,7 +33,7 @@ fromFloor floorPositions
         height = (yPos farCorner - yPos origin) + 1
 
 setTile :: Tile -> Set Position -> Map Position Tile
-setTile t s = Map.fromSet (\_ -> t) s
+setTile t = Map.fromSet $ const t
 
 bounds :: Level -> Rectangle
 bounds (Level _ b) = b        
