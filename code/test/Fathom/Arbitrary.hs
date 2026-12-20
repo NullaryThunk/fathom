@@ -10,10 +10,7 @@ instance Arbitrary Direction where
     arbitrary = elements [minBound .. maxBound]        
 
 instance Arbitrary Position where
-    arbitrary = do
-        x <- arbitrary
-        y <- arbitrary
-        pure $ Position x y  
+    arbitrary = Position <$> arbitrary <*> arbitrary
 
 instance Arbitrary Rectangle where
     arbitrary = (do

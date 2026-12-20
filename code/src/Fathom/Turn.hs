@@ -20,7 +20,7 @@ act command ah@(AwaitingHuman fathom actorId) = case step actorId command fathom
     Right (events, nextFathom) -> first (events ++) $ runUntilHuman nextFathom
 
 runUntilHuman :: FathomState -> ([Event],Maybe AwaitingHuman)
-runUntilHuman fathom = if all (not . isHuman) (allInhabitants fathom) then noResult else 
+runUntilHuman fathom = if null $ humanInhabitants fathom then noResult else 
         case nextTurn fathom of 
             Just (HumanTurn humanId) -> ([], Just $ AwaitingHuman fathom humanId)
             Just (ComputerTurn computerId brain) -> 

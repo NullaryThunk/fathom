@@ -26,7 +26,7 @@ drawLevel fathom = case humanInhabitants fathom of
             maybeViewport = viewport viewportWidth viewportHeight $ position human 
 
 drawLevelRow :: FathomState -> Rectangle -> Int -> Widget ()
-drawLevelRow fathom lvlBounds y = hBox $ fmap drawCell $ fmap (cellChar fathom) positions
+drawLevelRow fathom lvlBounds y = hBox $ fmap (drawCell . cellChar fathom) positions
     where
         (Rect (Position startX _) width _) = lvlBounds
         positions = fmap (`Position` y) [startX..startX + width - 1]
