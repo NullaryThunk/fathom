@@ -8,6 +8,7 @@ import Fathom.Geography.Position
 import Fathom.Geography.Direction
 
 import Fathom.Mapping.Level
+import Fathom.Mapping.Cell (floorCell)
 import Data.Maybe (isJust)
 
 spec :: SpecWith ()
@@ -26,10 +27,10 @@ fromFloorSpec = describe "fromFloor" $ do
         prop "Every floor position is a Floor tile in the level" $
             \floors -> do 
                 level <- fromFloor floors
-                pure (all (\p -> tileAt p level == Just Floor) floors)
+                pure (all (\p -> cellAt p level == Just floorCell) floors)
                 
 
         prop "Every neighbour of every floor position has some tile (the floor is sealed)" $
             \floors -> do
                 level <- fromFloor floors
-                pure (all (\p -> isJust $ tileAt p level ) (foldMap neighbours floors)) 
+                pure (all (\p -> isJust $ cellAt p level ) (foldMap neighbours floors)) 
