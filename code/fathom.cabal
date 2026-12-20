@@ -28,6 +28,7 @@ library
       Fathom.Geography.Rectangle
       Fathom.Inhabitants.Brains
       Fathom.Inhabitants.Core
+      Fathom.Mapping.Cell
       Fathom.Mapping.Generation
       Fathom.Mapping.Level
       Fathom.Primitives
