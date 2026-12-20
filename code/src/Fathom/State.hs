@@ -23,10 +23,10 @@ allInhabitants FathomState{ inhabitants = i} = Map.elems i
 initialiseInhabitants :: Position -> Map InhabitantId Inhabitant
 initialiseInhabitants p = Map.fromList [
     (InhabitantId 1 , Inhabitant { controller = Human, speed = 10, nextActionTime = Time 0, position = p}),
-    (InhabitantId 2 , Inhabitant { controller = Computer Chaser, speed = 10, nextActionTime = Time 0, position = (Position 5 5)})]
+    (InhabitantId 2 , Inhabitant { controller = Computer Chaser, speed = 10, nextActionTime = Time 0, position = Position 5 5})]
 
 updateInhabitant :: (Inhabitant -> Inhabitant) -> InhabitantId -> FathomState  -> FathomState
-updateInhabitant f inhabitantId fathom = fathom { inhabitants = (Map.adjust f inhabitantId $ inhabitants fathom)}
+updateInhabitant f inhabitantId fathom = fathom { inhabitants = Map.adjust f inhabitantId $ inhabitants fathom}
 
 occupied :: Position -> FathomState -> Bool
 occupied p  = isJust . inhabitantAt p

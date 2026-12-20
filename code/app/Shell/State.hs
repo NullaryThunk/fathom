@@ -4,4 +4,3 @@ import Fathom.Events
 
 data ShellState = Playing AwaitingHuman [Event]
                 | Welcome
-

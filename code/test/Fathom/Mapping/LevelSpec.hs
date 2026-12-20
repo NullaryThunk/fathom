@@ -18,9 +18,9 @@ fromFloorSpec :: SpecWith ()
 fromFloorSpec = describe "fromFloor" $ do
     describe "examples" $ do
         it "An empty floor set gives Nothing" $
-            (fromFloor Set.empty) `shouldBe` Nothing
+            fromFloor Set.empty `shouldBe` Nothing
         it "A non empty set gives Just" $
-            (fromFloor $ Set.fromList [ Position 1 1 ]) `shouldSatisfy` isJust
+            fromFloor (Set.fromList [ Position 1 1 ]) `shouldSatisfy` isJust
 
     describe "properties" $ do
         prop "Every floor position is a Floor tile in the level" $
@@ -32,4 +32,4 @@ fromFloorSpec = describe "fromFloor" $ do
         prop "Every neighbour of every floor position has some tile (the floor is sealed)" $
             \floors -> do
                 level <- fromFloor floors
-                pure (all (\p -> isJust $ tileAt p level ) (foldMap neighbours floors))  
+                pure (all (\p -> isJust $ tileAt p level ) (foldMap neighbours floors)) 

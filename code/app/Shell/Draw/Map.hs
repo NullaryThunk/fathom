@@ -17,7 +17,7 @@ drawLevel :: FathomState -> Widget ()
 drawLevel fathom = case humanInhabitants fathom of
     [] -> str "No player"
     (human:_) -> case maybeViewport of
-        Just lvlViewport -> vBox  $  fmap ((drawLevelRow fathom lvlViewport) ) ys
+        Just lvlViewport -> vBox  $  fmap (drawLevelRow fathom lvlViewport) ys
             where
             (Rect (Position _ startY) _ height) = lvlViewport
             ys = [startY .. startY + height - 1]

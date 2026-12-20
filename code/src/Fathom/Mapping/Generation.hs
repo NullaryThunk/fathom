@@ -14,7 +14,7 @@ room rect@(Rect o _ _) = fmap (\l -> (l, o)) (fromFloor $ positionsIn rect)
 
 rooms :: [(Rectangle, CarveType)] -> Maybe (Level, Position)
 rooms instructions = (,) <$> level <*> startPosition
-    where   level = fromFloor $ carvedPositions
+    where   level = fromFloor carvedPositions
             carvedPositions = foldl' carve Set.empty instructions
             startPosition = Set.lookupMin carvedPositions
             

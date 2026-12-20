@@ -12,5 +12,5 @@ requireSize minW minH content = Widget Greedy Greedy $ do
 tooSmall :: Int -> Int -> Context n -> Widget n
 tooSmall minW minH ctx = strWrap $ "Fathom needs a terminal with a minimum size of " ++ minimumDisplay ++ ". Yours is " ++ actualDisplay
     where
-        actualDisplay = (show $ windowWidth ctx)  ++ "x" ++ (show $ windowHeight ctx)
+        actualDisplay = show (windowWidth ctx)  ++ "x" ++ show (windowHeight ctx)
         minimumDisplay = show minW ++ "x" ++ show minH

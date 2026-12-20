@@ -53,7 +53,7 @@ nextTurn f = toTurn <$> inhabitantNextToAct
 toTurn :: (InhabitantId, Inhabitant) -> Turn
 toTurn (nextId, nextInhabitant) = case controller nextInhabitant of 
         Human -> HumanTurn nextId
-        (Computer brain) -> ComputerTurn nextId (brain)
+        (Computer brain) -> ComputerTurn nextId brain
 
 awaitingState :: AwaitingHuman -> (FathomState, InhabitantId)
 awaitingState (AwaitingHuman fathom inhabitantId) = (fathom, inhabitantId)             

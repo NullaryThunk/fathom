@@ -41,7 +41,7 @@ handleEvent _ = pure ()
 runKey :: Map V.Key (Action a) -> (a -> ShellState) -> V.Key -> EventM () ShellState ()
 runKey keyMap f key = case Map.lookup key keyMap of
     Just (Do action) -> do put (f action)
-    Just (Quit) -> halt
+    Just Quit -> halt
     Nothing -> pure ()
     
 updatePlaying :: AwaitingHuman -> Command -> ShellState
