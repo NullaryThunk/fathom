@@ -1,5 +1,5 @@
 module Fathom.Turn(AwaitingHuman, awaitingState, runUntilHuman, act) where
-import Fathom.Inhabitants.Core (InhabitantId (..), Brain, Inhabitant (..), Controller (..), isHuman)
+import Fathom.Inhabitants.Core (InhabitantId (..), Brain, Inhabitant (..), Controller (..))
 import Fathom.State
 import qualified Data.Map as Map
 import qualified Data.List as List
