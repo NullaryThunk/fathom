@@ -1,4 +1,3 @@
-{-# LANGUAGE EmptyCase #-}
 module Main (main) where
 
 import Fathom.Commands

@@ -1,3 +1,4 @@
+{-# LANGUAGE TupleSections #-}
 module Shell.NewGame(newGame) where
 import Fathom.Mapping.Level
 import Fathom.Geography.Position
@@ -18,7 +19,7 @@ newGame = do
 starter :: Maybe (Level, Position)
 starter = traverse toInstruction wallTestLayout >>= rooms
     where
-        toInstruction (x, y, w, h, carveType) = fmap (\rect -> (rect, carveType)) (mkRectangle (Position x y) w h)
+        toInstruction (x, y, w, h, carveType) = fmap (, carveType) (mkRectangle (Position x y) w h)
 
 wallTestLayout :: [(Int, Int, Int, Int, CarveType)]
 wallTestLayout =
