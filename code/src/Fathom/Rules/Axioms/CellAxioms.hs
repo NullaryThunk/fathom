@@ -3,7 +3,7 @@ import Fathom.Inhabitants.Core
 import Fathom.Mapping.Cell
 
 canEnter :: Inhabitant -> Cell -> Bool
-canEnter _ c = isFloor c 
+canEnter _ = isFloor 
 
 isFloor :: Cell -> Bool
 isFloor (Cell Empty _ _) = True
