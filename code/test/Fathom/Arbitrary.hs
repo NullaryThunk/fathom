@@ -1,6 +1,6 @@
 {-# OPTIONS_GHC -Wno-orphans #-}
 
-module Fathom.Arbitrary where
+module Fathom.Arbitrary() where
 
 import Fathom.Primitives
 import Test.QuickCheck
