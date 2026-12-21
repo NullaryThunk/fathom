@@ -39,4 +39,4 @@ bounds (Level _ b) = b
 
 
 updateCell :: (Cell -> Cell) -> Position -> Level -> Level
-updateCell f p (Level cells r) = Level (Map.adjust f p $ cells) r
+updateCell f p (Level cells r) = Level (Map.adjust f p cells) r
