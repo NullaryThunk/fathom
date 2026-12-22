@@ -6,7 +6,8 @@ import Fathom.Inhabitants.Core
 
 describeEvent :: Event -> Maybe String
 describeEvent evt = case evt of
-    InhabitantMoved (InhabitantId iid) pos-> Just $ "Inhabitant " ++ show iid ++ " moved to " ++ describePosition pos ++ "."
+    InhabitantMoved (InhabitantId iid) pos -> Just $ "Inhabitant " ++ show iid ++ " moved to " ++ describePosition pos ++ "."
+    InhabitantOpenedDoor (InhabitantId iid) pos -> Just $ "Inhabitant " ++ show iid ++ " opened the door at " ++ describePosition pos ++ "."
     InhabitantSpentTime _ _-> Nothing
 
 describePosition :: Position -> String

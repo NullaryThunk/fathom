@@ -1,4 +1,4 @@
-module Fathom.State(FathomState(..), inhabitant, allInhabitants, initialiseInhabitants, updateInhabitant, occupied, humanInhabitants, inhabitantAt) where
+module Fathom.State(FathomState(..), inhabitant, allInhabitants, initialiseInhabitants, updateInhabitant, occupied, humanInhabitants, inhabitantAt, updateLevel) where
 
 import Fathom.Mapping.Level
 import Fathom.Inhabitants.Core (InhabitantId (..), Inhabitant (..), Controller (..), Brain (Chaser), isHuman)
@@ -33,3 +33,6 @@ occupied p  = isJust . inhabitantAt p
 
 humanInhabitants :: FathomState -> [Inhabitant]
 humanInhabitants = List.filter isHuman . allInhabitants
+
+updateLevel :: FathomState -> Level -> FathomState
+updateLevel f l = f { level = l }

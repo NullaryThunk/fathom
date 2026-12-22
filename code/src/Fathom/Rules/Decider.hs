@@ -7,6 +7,8 @@ import Fathom.State
 import Fathom.Mapping.Level
 import Fathom.Inhabitants.Core
 import Fathom.Rules.Axioms.CellAxioms
+import Fathom.Mapping.Cell
+import Fathom.Mapping.Features.Doors
 
 decide :: InhabitantId -> Command -> FathomState -> Either DecideError [Event]
 
@@ -20,13 +22,17 @@ decideCommand :: Inhabitant -> InhabitantId -> Command -> FathomState -> Either 
 decideCommand actor actorId (Move dir) fathom@(FathomState _ lvl) = case cellAt dest lvl of
         Just cell
             | canEnter actor cell -> if occupied dest fathom then Left Bumped else Right [InhabitantMoved actorId dest]
-        _           ->  Left Bumped
+            | otherwise -> case feature cell of
+                Doorway (Door Closed) -> Right [InhabitantOpenedDoor actorId dest]
+                _ -> Left Bumped
+        _   -> Left Bumped
+                
         where dest = translate dir $ position actor
 
 decideCommand _ _ Wait _ = Right []
 
 data DecideError =  GenericError String 
-                    | Bumped 
+                    | Bumped
                     | InhabitantNotFound InhabitantId deriving (Show,Eq)
 
 commandDuration :: Inhabitant -> Command -> Duration
