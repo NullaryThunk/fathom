@@ -11,6 +11,7 @@ import Shell.Theme (ThemeRole)
 import qualified Shell.Theme as Theme
 import Fathom.Mapping.Cell
 import Fathom.Rules.Axioms.CellAxioms
+import Fathom.Mapping.Features.Doors
 
 drawGame :: FathomState -> Widget ()
 drawGame = drawLevel
@@ -51,9 +52,10 @@ cellChar fathom@(FathomState _ lvl) pos = case inhabitantAt pos fathom of
 tileChar :: Level -> Position -> Maybe Cell -> (ThemeRole, Char)
 tileChar lvl pos mTile =  case mTile of
     Nothing         -> (,) Theme.Empty ' '
-    Just cell
-        | isFloor cell  -> (,) Theme.Floor  '.'
-        | otherwise     -> (,) Theme.Wall $ case orthogonalNeighbours of
+    Just cell       -> case feature cell of
+        Empty -> (,) Theme.Floor '.'
+        Doorway (Door status) -> (,) Theme.Doorway $ if status == Closed then '+' else '`'
+        Wall -> (,) Theme.Wall $ case orthogonalNeighbours of
             (True, False, False, False) -> '│'
             (False, False, True, False) -> '│'
             (True, False, True,  False) -> '│'
