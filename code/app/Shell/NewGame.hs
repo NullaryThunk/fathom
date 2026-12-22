@@ -54,9 +54,8 @@ wallTestLayout =
     , (23, 12, 1, 4, Remove)
     ]
 
-doorLocations :: [Position]
-doorLocations = [Position 13 3]
+doorLocations :: [(Position, Feature)]
+doorLocations = [(Position 13 3, closedDoor),(Position 5 7, openDoor)]
 
 addDoors :: Level -> Level
-addDoors lvl = foldr (\p acc -> updateCell addDoorToCell p acc) lvl doorLocations
-    where addDoorToCell = updateFeature closedDoorFeature
+addDoors lvl = foldr (\(p, feat) acc -> updateCell (updateFeature feat) p acc) lvl doorLocations

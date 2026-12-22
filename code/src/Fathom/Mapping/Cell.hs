@@ -1,4 +1,4 @@
-module Fathom.Mapping.Cell(Cell(..), Overhead(..), Feature(..), Terrain(..), floorCell, wallCell, updateFeature, closedDoorFeature) where
+module Fathom.Mapping.Cell(Cell(..), Overhead(..), Feature(..), Terrain(..), floorCell, wallCell, updateFeature, closedDoor, openDoor) where
 import Fathom.Mapping.Features.Doors
 
 data Cell = Cell { feature :: !Feature, terrain :: !Terrain, overhead :: !Overhead } deriving (Show, Eq)
@@ -21,5 +21,8 @@ floorCell   = Cell Empty Stone Ceiling
 updateFeature :: Feature -> Cell -> Cell
 updateFeature feat cell = cell { feature = feat }
 
-closedDoorFeature :: Feature
-closedDoorFeature = Doorway $ Door Closed
+closedDoor :: Feature
+closedDoor = Doorway . Door $ Closed
+
+openDoor :: Feature
+openDoor = Doorway . Door $ Opened

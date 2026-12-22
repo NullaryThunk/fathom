@@ -54,7 +54,7 @@ tileChar lvl pos mTile =  case mTile of
     Nothing         -> (,) Theme.Empty ' '
     Just cell       -> case feature cell of
         Empty -> (,) Theme.Floor '.'
-        Doorway (Door status) -> (,) Theme.Doorway $ if status == Closed then '+' else '`'
+        Doorway (Door status) -> (,) Theme.Doorway $ if status == Closed then '+' else '\''
         Wall -> (,) Theme.Wall $ case orthogonalNeighbours of
             (True, False, False, False) -> '│'
             (False, False, True, False) -> '│'
