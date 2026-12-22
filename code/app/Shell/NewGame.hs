@@ -7,11 +7,13 @@ import Fathom.Geography.Rectangle
 import Shell.State
 import Fathom.Turn
 import Fathom.State
+import Fathom.Mapping.Cell
 
 newGame :: Maybe ShellState
 newGame = do
     (lvl, startPos) <- starter
-    let initialState = FathomState { inhabitants = initialiseInhabitants startPos, level = lvl}
+    let lvlWithDoors = addDoors lvl
+    let initialState = FathomState { inhabitants = initialiseInhabitants startPos, level = lvlWithDoors}
     let (events, mAwaiting) = runUntilHuman initialState
     ah <- mAwaiting
     pure $ Playing ah events
@@ -51,3 +53,10 @@ wallTestLayout =
     , (7, 14, 3, 1, Remove)
     , (23, 12, 1, 4, Remove)
     ]
+
+doorLocations :: [Position]
+doorLocations = [Position 13 3]
+
+addDoors :: Level -> Level
+addDoors lvl = foldr (\p acc -> updateCell addDoorToCell p acc) lvl doorLocations
+    where addDoorToCell = updateFeature closedDoorFeature
