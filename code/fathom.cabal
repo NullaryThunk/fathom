@@ -37,6 +37,7 @@ library
       Fathom.Rules.Axioms.CellAxioms
       Fathom.Rules.Decider
       Fathom.Rules.Evolver
+      Fathom.Rules.Refusal
       Fathom.State
       Fathom.Turn
   other-modules:

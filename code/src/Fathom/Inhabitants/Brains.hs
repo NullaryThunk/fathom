@@ -1,6 +1,6 @@
 module Fathom.Inhabitants.Brains(think) where
 import Fathom.Inhabitants.Core (InhabitantId, Brain (..), Inhabitant (position))
-import Fathom.Commands
+import Fathom.Commands(Command ( Move, Wait ) )    
 import Fathom.State
 import Fathom.Geography.Position (chebyshev)
 import Data.Foldable

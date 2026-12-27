@@ -1,4 +1,4 @@
-module Fathom.Rules.Decider(decide, DecideError(..)) where
+module Fathom.Rules.Decider(decide) where
 
 import Fathom.Commands
 import Fathom.Events
@@ -7,17 +7,18 @@ import Fathom.State
 import Fathom.Mapping.Level
 import Fathom.Inhabitants.Core
 import Fathom.Rules.Axioms.CellAxioms
+import Fathom.Rules.Refusal
 import Fathom.Mapping.Cell
 import Fathom.Mapping.Features.Doors
 
-decide :: InhabitantId -> Command -> FathomState -> Either DecideError [Event]
+decide :: InhabitantId -> Command -> FathomState -> Either Refusal [Event]
 
 decide actorId command fathom = case inhabitant fathom actorId of
     Nothing -> Left $ InhabitantNotFound actorId
     Just actor -> (spent :) <$> decideCommand actor actorId command fathom 
         where spent = InhabitantSpentTime actorId $ commandDuration actor command
 
-decideCommand :: Inhabitant -> InhabitantId -> Command -> FathomState -> Either DecideError [Event]
+decideCommand :: Inhabitant -> InhabitantId -> Command -> FathomState -> Either Refusal [Event]
 
 decideCommand actor actorId (Move dir) fathom@(FathomState _ lvl) = case cellAt dest lvl of
         Just cell
@@ -31,9 +32,7 @@ decideCommand actor actorId (Move dir) fathom@(FathomState _ lvl) = case cellAt 
 
 decideCommand _ _ Wait _ = Right []
 
-data DecideError =  GenericError String 
-                    | Bumped
-                    | InhabitantNotFound InhabitantId deriving (Show,Eq)
+
 
 commandDuration :: Inhabitant -> Command -> Duration
 commandDuration _ c = case c of

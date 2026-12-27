@@ -4,7 +4,8 @@ import Fathom.State
 import qualified Data.Map as Map
 import qualified Data.List as List
 import Data.Ord (comparing)
-import Fathom.Rules.Decider (DecideError, decide)
+import Fathom.Rules.Decider (decide)
+import Fathom.Rules.Refusal
 import Fathom.Commands
 import Fathom.Rules.Evolver
 import Fathom.Inhabitants.Brains
@@ -34,7 +35,7 @@ runUntilHuman fathom = if null $ humanInhabitants fathom then noResult else
         where noResult = ([], Nothing)
 
 
-step :: InhabitantId -> Command -> FathomState -> Either DecideError ([Event],FathomState)
+step :: InhabitantId -> Command -> FathomState -> Either Refusal ([Event],FathomState)
 step inhabitantId command fathom = case decide inhabitantId command fathom  of
     Left decideError -> Left decideError
     Right events -> Right (events, foldl' evolve fathom events)
