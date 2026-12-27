@@ -1,9 +1,8 @@
-module Fathom.Rules.Action(Action (..)) where
+module Fathom.Rules.Action(Action (..), resolveCommand, actionDuration, eventsFromAction) where
 import Fathom.Geography.Position
 import Fathom.Inhabitants.Core
 import qualified Fathom.Commands as Commands
 import Fathom.State
-import Fathom.Rules.Decider
 import Fathom.Commands (Command)
 import Fathom.Mapping.Level
 import Fathom.Rules.Axioms.CellAxioms
@@ -16,7 +15,6 @@ data Action = TakeStep Position
             | OpenDoor Position
             | Wait deriving (Show, Eq)
 
-
 resolveCommand :: Inhabitant -> Command -> FathomState -> Either Refusal Action
 
 resolveCommand actor cmd fathom@(FathomState _ lvl) = case cmd of
@@ -25,7 +23,7 @@ resolveCommand actor cmd fathom@(FathomState _ lvl) = case cmd of
             |canEnter actor cell -> if occupied dest fathom then Left Bumped else Right $ TakeStep dest
             |canOpen actor cell ->  Right $ OpenDoor dest
             |otherwise ->          Left Bumped
-        _   -> Left Bumped                
+        _   -> Left Bumped
         where dest = translate dir $ position actor
     
     Commands.Wait -> Right Wait 
@@ -38,7 +36,7 @@ actionDuration _ action = Duration $ case action of
 
 
 eventsFromAction :: InhabitantId -> Action -> [Event]
-eventsFromAction id action = case action of
+eventsFromAction actorId action = case action of
     Wait -> []
-    OpenDoor doorPos -> [InhabitantOpenedDoor id doorPos]
-    TakeStep newPos -> [InhabitantMoved id newPos]
+    OpenDoor doorPos -> [InhabitantOpenedDoor actorId doorPos]
+    TakeStep newPos -> [InhabitantMoved actorId newPos]
