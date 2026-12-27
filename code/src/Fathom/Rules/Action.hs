@@ -9,14 +9,14 @@ import Fathom.Mapping.Level
 import Fathom.Rules.Axioms.CellAxioms
 import Fathom.Geography.Direction
 import Fathom.Primitives
+import Fathom.Events
 
-data Action = Move Position
+data Action = TakeStep Position
             | OpenDoor Position
             | Wait deriving (Show, Eq)
 
 
 resolveCommand :: Inhabitant -> Command -> FathomState -> Either DecideError Action
-
 
 resolveCommand actor cmd fathom@(FathomState _ lvl) = case cmd of
     Commands.Move dir -> case cellAt dest lvl of
@@ -33,4 +33,11 @@ actionDuration :: Inhabitant -> Action -> Duration
 actionDuration _ action = Duration $ case action of
     Wait -> 10
     OpenDoor _ -> 20
-    Move _-> 20
+    TakeStep _-> 15
+
+
+eventsFromAction :: InhabitantId -> Action -> [Event]
+eventsFromAction id action = case action of
+    Wait -> []
+    OpenDoor doorPos -> [InhabitantOpenedDoor id doorPos]
+    TakeStep newPos -> [InhabitantMoved id newPos]
