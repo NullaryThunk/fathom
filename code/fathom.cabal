@@ -53,7 +53,6 @@ library
 executable fathom-exe
   main-is: Main.hs
   other-modules:
-      Shell.Action
       Shell.Describe
       Shell.Draw
       Shell.Draw.Map
@@ -63,6 +62,7 @@ executable fathom-exe
       Shell.KeyMapping
       Shell.Layout
       Shell.NewGame
+      Shell.ShellAction
       Shell.State
       Shell.Theme
       Paths_fathom

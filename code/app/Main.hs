@@ -8,7 +8,7 @@ import Fathom.Turn
 import Shell.KeyMapping
 import Shell.State
 import Shell.Theme (themeMap)
-import Shell.Action
+import Shell.ShellAction
 import Shell.NewGame
 import Control.Monad
 import Data.Maybe
@@ -37,7 +37,7 @@ handleEvent (VtyEvent (V.EvKey key [])) = do
         Playing ah _ -> runKey playingKeys (updatePlaying ah) key
 handleEvent _ = pure ()
 
-runKey :: Map V.Key (Action a) -> (a -> ShellState) -> V.Key -> EventM () ShellState ()
+runKey :: Map V.Key (ShellAction a) -> (a -> ShellState) -> V.Key -> EventM () ShellState ()
 runKey keyMap f key = case Map.lookup key keyMap of
     Just (Do action) -> do put (f action)
     Just Quit -> halt
