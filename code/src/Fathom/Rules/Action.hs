@@ -1,4 +1,4 @@
-module Fathom.Rules.Action() where
+module Fathom.Rules.Action(Action (..)) where
 import Fathom.Geography.Position
 import Fathom.Inhabitants.Core
 import qualified Fathom.Commands as Commands
@@ -8,6 +8,7 @@ import Fathom.Commands (Command)
 import Fathom.Mapping.Level
 import Fathom.Rules.Axioms.CellAxioms
 import Fathom.Geography.Direction
+import Fathom.Primitives
 
 data Action = Move Position
             | OpenDoor Position
@@ -27,3 +28,9 @@ resolveCommand actor cmd fathom@(FathomState _ lvl) = case cmd of
         where dest = translate dir $ position actor
     
     Commands.Wait -> Right Wait 
+
+actionDuration :: Inhabitant -> Action -> Duration
+actionDuration _ action = Duration $ case action of
+    Wait -> 10
+    OpenDoor _ -> 20
+    Move _-> 20

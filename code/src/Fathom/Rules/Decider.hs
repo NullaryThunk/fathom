@@ -39,3 +39,4 @@ commandDuration :: Inhabitant -> Command -> Duration
 commandDuration _ c = case c of
     Wait -> Duration 10
     Move _-> Duration 20
+
