@@ -33,6 +33,7 @@ library
       Fathom.Mapping.Generation
       Fathom.Mapping.Level
       Fathom.Primitives
+      Fathom.Rules.Action
       Fathom.Rules.Axioms.CellAxioms
       Fathom.Rules.Decider
       Fathom.Rules.Evolver
