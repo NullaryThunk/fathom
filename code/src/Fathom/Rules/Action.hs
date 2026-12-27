@@ -3,8 +3,6 @@ import Fathom.Geography.Position
 import Fathom.Inhabitants.Core
 import qualified Fathom.Commands as Commands
 import Fathom.State
-import Fathom.Mapping.Cell
-import Fathom.Mapping.Features.Doors
 import Fathom.Rules.Decider
 import Fathom.Commands (Command)
 import Fathom.Mapping.Level
@@ -23,9 +21,8 @@ resolveCommand actor cmd fathom@(FathomState _ lvl) = case cmd of
     Commands.Move dir -> case cellAt dest lvl of
         Just cell
             |canEnter actor cell -> if occupied dest fathom then Left Bumped else Right $ Move dest
-            |otherwise -> case feature cell of
-                Doorway (Door Closed) -> Right $ OpenDoor dest
-                _ -> Left Bumped
+            |canOpen actor cell -> Right $ OpenDoor dest
+            | otherwise -> Left Bumped    
         _   -> Left Bumped                
         where dest = translate dir $ position actor
     
