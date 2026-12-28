@@ -11,7 +11,7 @@ decide :: InhabitantId -> Command -> FathomState -> Either Refusal [Event]
 
 decide actorId command fathom = do
     actor <- toEither (InhabitantNotFound actorId) $ inhabitant fathom actorId
-    action <- resolveCommand actor command fathom
+    action <- resolveCommand actor command fathom actorId
     pure $ InhabitantSpentTime actorId (actionDuration actor action) : eventsFromAction actorId action 
 
 toEither :: b -> Maybe a -> Either b a

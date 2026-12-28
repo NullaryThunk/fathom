@@ -14,4 +14,4 @@ drawScreen = List.singleton . fixedRequiredSize . drawShell
 
 drawShell :: ShellState -> Widget ()
 drawShell Welcome = drawWelcome
-drawShell (Playing ah evts) = drawPlaying ah evts
+drawShell (Playing ah evts _) = drawPlaying ah evts

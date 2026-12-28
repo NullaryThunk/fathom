@@ -34,7 +34,7 @@ handleEvent (VtyEvent (V.EvKey key [])) = do
     s <- get 
     case s of 
         Welcome -> runKey welcomeKeys updateWelcome key
-        Playing ah _ -> runKey playingKeys (updatePlaying ah) key
+        Playing ah _ _ -> runKey playingKeys (updatePlaying ah) key
 handleEvent _ = pure ()
 
 runKey :: Map V.Key (ShellAction a) -> (a -> ShellState) -> V.Key -> EventM () ShellState ()
@@ -45,7 +45,7 @@ runKey keyMap f key = case Map.lookup key keyMap of
     
 updatePlaying :: AwaitingHuman -> Command -> ShellState
 updatePlaying ah command = case act command ah of
-    (events, Just newAh) -> Playing newAh events
+    (events, Just newAh) -> Playing newAh events Normal
     (_, Nothing) -> Welcome
 
 updateWelcome :: WelcomeAction -> ShellState
