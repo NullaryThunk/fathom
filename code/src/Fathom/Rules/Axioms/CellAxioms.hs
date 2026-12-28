@@ -1,4 +1,4 @@
-module Fathom.Rules.Axioms.CellAxioms(canEnter, isFloor, canOpen) where
+module Fathom.Rules.Axioms.CellAxioms(canEnter, isFloor, canOpen, canClose) where
 import Fathom.Inhabitants.Core
 import Fathom.Mapping.Cell
 import Fathom.Mapping.Features.Doors
@@ -20,4 +20,9 @@ blocksMovement f = case f of
 canOpen :: Inhabitant -> Cell -> Bool
 canOpen _ cell = case feature cell of
     Doorway (Door Closed) -> True
+    _ -> False
+
+canClose :: Inhabitant -> Cell -> Bool
+canClose _ cell = case feature cell of
+    Doorway (Door Opened) -> True
     _ -> False

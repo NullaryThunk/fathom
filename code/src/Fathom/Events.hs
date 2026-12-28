@@ -6,4 +6,5 @@ import Fathom.Inhabitants.Core
 data Event  = InhabitantMoved InhabitantId Position 
             | InhabitantSpentTime InhabitantId Duration
             | InhabitantOpenedDoor InhabitantId Position
+            | InhabitantClosedDoor InhabitantId Position
             deriving (Show, Eq)

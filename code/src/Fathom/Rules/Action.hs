@@ -11,8 +11,9 @@ import Fathom.Geography.Direction
 import Fathom.Primitives
 import Fathom.Events
 
-data Action = TakeStep Position
-            | OpenDoor Position
+data Action = TakeStep  Position
+            | OpenDoor  Position
+            | CloseDoor Position
             | Wait deriving (Show, Eq)
 
 resolveCommand :: Inhabitant -> Command -> FathomState -> Either Refusal Action
@@ -20,9 +21,10 @@ resolveCommand :: Inhabitant -> Command -> FathomState -> Either Refusal Action
 resolveCommand actor cmd fathom@(FathomState _ lvl) = case cmd of
     Commands.Move dir -> case cellAt dest lvl of
         Just cell
-            |canEnter actor cell -> if occupied dest fathom then Left Bumped else Right $ TakeStep dest
-            |canOpen actor cell ->  Right $ OpenDoor dest
-            |otherwise ->          Left Bumped
+            |canEnter actor cell    ->  bumpIfOccupied dest fathom $ TakeStep dest
+            |canOpen actor cell     ->  Right $ OpenDoor dest
+            |canClose actor cell    ->  bumpIfOccupied dest fathom $ CloseDoor dest
+            |otherwise              ->  Left Bumped
         _   -> Left Bumped
         where dest = translate dir $ position actor
     
@@ -32,11 +34,17 @@ actionDuration :: Inhabitant -> Action -> Duration
 actionDuration _ action = Duration $ case action of
     Wait -> 10
     OpenDoor _ -> 20
+    CloseDoor _ -> 20
     TakeStep _-> 15
 
+
+
+bumpIfOccupied :: Position -> FathomState -> Action -> Either Refusal Action
+bumpIfOccupied d f a = if occupied d f then Left Bumped else Right a
 
 eventsFromAction :: InhabitantId -> Action -> [Event]
 eventsFromAction actorId action = case action of
     Wait -> []
     OpenDoor doorPos -> [InhabitantOpenedDoor actorId doorPos]
     TakeStep newPos -> [InhabitantMoved actorId newPos]
+    CloseDoor closePos -> [InhabitantClosedDoor actorId closePos]
