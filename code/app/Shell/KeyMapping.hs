@@ -8,37 +8,51 @@ import Fathom.Commands
 import Fathom.Geography.Direction
 import Shell.ShellAction
 
-playingKeys :: Map V.Key (ShellAction Command)
-playingKeys = Map.insert (V.KChar 'q') Quit $ fmap Do keyMap 
-
 welcomeKeys :: Map V.Key (ShellAction WelcomeAction)
-welcomeKeys = Map.insert (V.KChar 'q') Quit $ Map.fromList [ (V.KEnter, Do StartGame )]
+welcomeKeys = addQuit $ Map.fromList [ (V.KEnter, Do StartGame )]
 
-keyMap :: Map V.Key Command
-keyMap = Map.fromList
-    -- vi-keys
-    [ (V.KChar 'h', Move West)
-    , (V.KChar 'j', Move South)
-    , (V.KChar 'k', Move North)
-    , (V.KChar 'l', Move East)
-    , (V.KChar 'y', Move NorthWest)
-    , (V.KChar 'u', Move NorthEast)
-    , (V.KChar 'b', Move SouthWest)
-    , (V.KChar 'n', Move SouthEast)
-    -- arrows and keypad
-    , (V.KUp,        Move North)
-    , (V.KDown,      Move South)
-    , (V.KLeft,      Move West)
-    , (V.KRight,     Move East)
-    , (V.KUpLeft,    Move NorthWest)
-    , (V.KUpRight,   Move NorthEast)
-    , (V.KDownLeft,  Move SouthWest)
-    , (V.KDownRight, Move SouthEast)
-    , (V.KHome,      Move NorthWest)
-    , (V.KPageUp,    Move NorthEast)
-    , (V.KEnd,       Move SouthWest)
-    , (V.KPageDown,  Move SouthEast)
-    -- waiting
-    , (V.KChar '5', Wait)
+playingKeys :: Map V.Key (ShellAction Command)
+playingKeys = addQuit $ foldr Map.union Map.empty 
+    [
+        fmap Do waitKeys,
+        fmap Do moveKeys
+    ]
+
+moveKeys :: Map V.Key Command
+moveKeys =  fmap Move directionKeys
+
+waitKeys :: Map V.Key Command
+waitKeys = Map.fromList
+    [ (V.KChar '5', Wait)
     , (V.KChar '.', Wait)
     ]
+
+directionKeys :: Map V.Key Direction
+directionKeys = Map.fromList
+    -- vi-keys
+    [ (V.KChar 'h', West)
+    , (V.KChar 'j', South)
+    , (V.KChar 'k', North)
+    , (V.KChar 'l', East)
+    , (V.KChar 'y', NorthWest)
+    , (V.KChar 'u', NorthEast)
+    , (V.KChar 'b', SouthWest)
+    , (V.KChar 'n', SouthEast)
+    -- arrows and keypad
+    , (V.KUp,        North)
+    , (V.KDown,      South)
+    , (V.KLeft,      West)
+    , (V.KRight,     East)
+    , (V.KUpLeft,    NorthWest)
+    , (V.KUpRight,   NorthEast)
+    , (V.KDownLeft,  SouthWest)
+    , (V.KDownRight, SouthEast)
+    , (V.KHome,      NorthWest)
+    , (V.KPageUp,    NorthEast)
+    , (V.KEnd,       SouthWest)
+    , (V.KPageDown,  SouthEast)
+    -- waiting
+
+    ]
+addQuit :: Map V.Key (ShellAction a) -> Map V.Key (ShellAction a)
+addQuit = Map.insert (V.KChar 'q') Quit
