@@ -16,7 +16,7 @@ newGame = do
     let initialState = FathomState { inhabitants = initialiseInhabitants startPos, level = lvlWithDoors}
     let (events, mAwaiting) = runUntilHuman initialState
     ah <- mAwaiting
-    pure $ Playing ah events
+    pure $ Playing ah events Normal
 
 starter :: Maybe (Level, Position)
 starter = traverse toInstruction wallTestLayout >>= rooms
